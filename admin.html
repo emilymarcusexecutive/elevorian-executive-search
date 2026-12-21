@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login | Elevorian Executive Search</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#071426,#142c49);font-family:Arial,sans-serif;padding:20px}
+.login-box{background:#fff;width:100%;max-width:420px;padding:40px;border-radius:12px;box-shadow:0 15px 45px #0005}
+.brand{text-align:center;color:#102541;font-family:Georgia,serif;font-size:25px;font-weight:bold}
+.gold{color:#b89550}
+h2{text-align:center;color:#102541;margin-top:30px}
+p{text-align:center;color:#667085;font-size:14px}
+label{display:block;margin:20px 0 7px;color:#26364b;font-size:14px;font-weight:bold}
+input{width:100%;padding:13px;border:1px solid #ccd3dd;border-radius:6px;font-size:15px}
+button{width:100%;margin-top:25px;padding:14px;background:#b89550;color:#fff;border:0;border-radius:6px;font-size:15px;font-weight:bold;cursor:pointer}
+button:hover{background:#98763a}
+#message{margin-top:15px;color:#b42318;text-align:center;font-size:14px}
+.back{text-align:center;margin-top:25px}
+.back a{color:#a17d3d;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="login-box">
+  <div class="brand">ELEVORIAN <span class="gold">EXECUTIVE SEARCH</span></div>
+  <h2>Administrator Login</h2>
+  <p>Sign in to access your private administration area.</p>
+
+  <form id="loginForm">
+    <label for="email">Administrator Email</label>
+    <input id="email" type="email" required autocomplete="username"
+      placeholder="Enter your email">
+
+    <label for="password">Password</label>
+    <input id="password" type="password" required
+      autocomplete="current-password" placeholder="Enter your password">
+
+    <button id="loginButton" type="submit">Sign In</button>
+    <div id="message" role="alert"></div>
+  </form>
+
+  <div class="back"><a href="index.html">Return to Website</a></div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://wtcpuvbckrjepshfpotm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_nPDe04fRPaYAXilaf9rmeg_d3cm_IKp";
+
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+document.getElementById("loginForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const message = document.getElementById("message");
+  const button = document.getElementById("loginButton");
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  message.textContent = "";
+  button.disabled = true;
+  button.textContent = "Signing in...";
+
+  const { data, error } = await client.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  button.disabled = false;
+  button.textContent = "Sign In";
+
+  if (error) {
+    message.textContent = "Login failed. Please check your email and password.";
+    return;
+  }
+
+  if (data.user.email !== "solomonemmanuel.careercoach@gmail.com") {
+    await client.auth.signOut();
+    message.textContent = "You are not authorised to access this area.";
+    return;
+  }
+
+  window.location.href = "admin-dashboard.html";
+});
+</script>
+</body>
+</html>
