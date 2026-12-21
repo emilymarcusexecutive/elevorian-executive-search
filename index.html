@@ -429,5 +429,18 @@ footer p{font-size:13px}
   <div class="copyright">© 2026 Elevorian Executive Search. All rights reserved.</div>
 </div>
 </footer>
+  
+<!-- Supabase connection -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://wtcpuvbckrjepshfpotm.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_nPDe04fRPaYAXilaf9rmeg_d3cm_IKp";
+
+  const supabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+</script>
+
 </body>
 </html>
