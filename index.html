@@ -1,87 +1,433 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Elevorian Executive Search</title>
-  <meta name="description" content="Elevorian Executive Search connects exceptional talent with transformative leadership opportunities.">
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: Arial, sans-serif; color: #17243a; background: #fff; line-height: 1.6; }
-    header { background: #07172d; color: white; padding: 22px 8%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
-    .brand { color: #d6b36a; font-family: Georgia, serif; font-size: 22px; font-weight: bold; }
-    nav a { color: white; text-decoration: none; margin-left: 18px; font-size: 14px; }
-    .hero { background: linear-gradient(120deg,#07172d,#193653); color: white; padding: 110px 8%; text-align: center; }
-    .hero small { color: #e0bd75; letter-spacing: 3px; }
-    .hero h1 { font-family: Georgia,serif; font-size: clamp(38px,6vw,68px); line-height: 1.15; max-width: 900px; margin: 22px auto; }
-    .hero p { max-width: 650px; margin: 0 auto 30px; color: #dce3ec; }
-    .btn { display: inline-block; background: #d6b36a; color: #07172d; padding: 14px 25px; text-decoration: none; font-weight: bold; border-radius: 3px; }
-    section { padding: 75px 8%; }
-    .eyebrow { color: #a17a35; letter-spacing: 2px; font-size: 12px; font-weight: bold; }
-    h2 { font-family: Georgia,serif; font-size: 36px; margin: 12px 0 18px; }
-    .intro { max-width: 720px; color: #667085; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 22px; margin-top: 35px; }
-    .card { padding: 28px; border: 1px solid #e5e8ed; background: #fff; }
-    .card h3 { font-family: Georgia,serif; margin-bottom: 12px; }
-    .card p { color: #667085; font-size: 14px; }
-    .dark { background: #f4f5f7; }
-    .contact { background: #07172d; color: white; text-align: center; }
-    .contact p { color: #dce3ec; margin: 12px auto 25px; }
-    footer { background: #04101f; color: #c4ccd6; text-align: center; padding: 25px; font-size: 13px; }
-    @media(max-width:650px) { header { justify-content:center; text-align:center; } nav a { margin: 5px 8px; display:inline-block; } .hero { padding:75px 7%; } }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elevorian Executive Search | Leadership & Talent</title>
+<meta name="description" content="Elevorian Executive Search connects exceptional professionals with meaningful leadership opportunities and organisations with outstanding talent.">
+
+<style>
+:root {
+  --navy:#081b32;
+  --navy2:#102b49;
+  --gold:#c6a365;
+  --cream:#f6f4ef;
+  --white:#fff;
+  --muted:#697586;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:Arial,sans-serif;color:#17263b;line-height:1.7}
+a{text-decoration:none;color:inherit}
+button,input,textarea{font:inherit}
+.container{width:min(1160px,90%);margin:auto}
+.topbar{background:#061426;color:#d8c49b;padding:9px 5%;font-size:12px;display:flex;justify-content:space-between}
+header{background:var(--navy);color:white;position:sticky;top:0;z-index:10;border-bottom:1px solid #ffffff20}
+.nav{min-height:84px;display:flex;align-items:center;justify-content:space-between;gap:25px}
+.logo{font-family:Georgia,serif;color:var(--gold);font-size:25px;font-weight:bold;letter-spacing:2px}
+.logo span{display:block;font:10px Arial,sans-serif;color:white;letter-spacing:4px;text-align:center}
+nav{display:flex;align-items:center;gap:20px}
+nav a{font-size:12px;color:#f1f1f1}
+nav a:hover{color:var(--gold)}
+.navbtn{background:var(--gold);color:var(--navy);padding:11px 17px;font-weight:bold}
+.menu{display:none;background:none;color:white;border:0;font-size:26px}
+.hero{min-height:650px;background:linear-gradient(90deg,rgba(5,19,36,.94),rgba(5,19,36,.68),rgba(5,19,36,.25)),url('https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=2000&q=85') center/cover;display:flex;align-items:center;color:white}
+.hero-content{max-width:780px;padding:100px 0}
+.eyebrow{color:var(--gold);font-size:12px;letter-spacing:3px;font-weight:bold;text-transform:uppercase}
+.hero h1{font-family:Georgia,serif;font-size:clamp(42px,6vw,72px);line-height:1.12;margin:23px 0}
+.hero p{font-size:17px;color:#e1e5eb;max-width:650px}
+.searchbar{display:flex;max-width:690px;margin:30px 0 20px;background:white;padding:7px}
+.searchbar input{flex:1;min-width:0;border:0;padding:14px;outline:none}
+.goldbtn{background:var(--gold);color:var(--navy);border:0;padding:15px 23px;font-weight:bold;cursor:pointer;display:inline-block}
+.outlinebtn{border:1px solid var(--gold);color:white;padding:13px 22px;display:inline-block;margin-left:10px}
+.stats{background:var(--gold);padding:27px 0}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:20px}
+.stat strong{display:block;font:32px Georgia,serif;color:var(--navy)}
+.stat span{font-size:12px;letter-spacing:1px;color:#27374a}
+section{padding:90px 0}
+.center{text-align:center}
+.section-title{font:clamp(30px,4vw,44px) Georgia,serif;color:var(--navy);line-height:1.2;margin:12px 0 20px}
+.lead{max-width:750px;margin:auto;color:var(--muted)}
+.featuregrid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:45px}
+.feature{padding:30px;border:1px solid #e7e8eb;background:white}
+.feature .number{color:var(--gold);font:30px Georgia,serif}
+.feature h3{font:22px Georgia,serif;margin:12px 0;color:var(--navy)}
+.feature p{color:var(--muted);font-size:14px}
+.soft{background:var(--cream)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.photo{width:100%;min-height:420px;object-fit:cover}
+.checklist{list-style:none;margin:25px 0}
+.checklist li{padding:10px 0;border-bottom:1px solid #ddd;color:#4d5968}
+.checklist li:before{content:"✦";color:var(--gold);margin-right:12px}
+.reason-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:25px;margin-top:40px}
+.reason{padding:25px 5px;border-top:2px solid var(--gold)}
+.reason h3{font:21px Georgia,serif;color:var(--navy);margin:10px 0}
+.reason p{color:var(--muted);font-size:14px}
+.audience{background:var(--navy);color:white}
+.audience .section-title{color:white}
+.audience .lead{color:#cbd3df}
+.audience .feature{background:#102b49;border-color:#34506b}
+.audience .feature h3{color:white}
+.audience .feature p{color:#d0d7df}
+.services{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:40px}
+.service{padding:25px;background:var(--cream);border-bottom:3px solid var(--gold)}
+.service h3{font:19px Georgia,serif;color:var(--navy);margin:10px 0}
+.service p{font-size:13px;color:var(--muted)}
+.process{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:40px}
+.step{border-top:2px solid var(--gold);padding:22px 5px}
+.step b{font:30px Georgia,serif;color:var(--gold)}
+.step h3{font:18px Georgia,serif;margin:12px 0}
+.step p{font-size:13px;color:var(--muted)}
+.method{background:var(--navy);color:white}
+.method .section-title{color:white}
+.method .lead{color:#d0d7df}
+.methodgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}
+.methodcard{padding:30px;border:1px solid #526174}
+.methodcard h3{font:23px Georgia,serif;color:var(--gold);margin:12px 0}
+.methodcard p{color:#d5dce4;font-size:14px}
+.story{display:grid;grid-template-columns:1fr 1fr;gap:55px;align-items:center}
+.story img{width:100%;height:430px;object-fit:cover}
+.story p{color:var(--muted);margin:15px 0}
+.teamgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:35px}
+.teamcard{background:var(--cream);padding:30px;text-align:center}
+.avatar{height:95px;width:95px;margin:0 auto 18px;border-radius:50%;background:var(--navy);display:grid;place-items:center;color:var(--gold);font:35px Georgia,serif}
+.teamcard h3{font:21px Georgia,serif}
+.teamcard p{font-size:13px;color:var(--muted)}
+.jobs{background:var(--cream)}
+.jobsearch{display:flex;gap:10px;max-width:650px;margin:30px auto}
+.jobsearch input{flex:1;min-width:0;padding:14px;border:1px solid #ddd}
+.jobplaceholder{background:white;padding:35px;text-align:center;border:1px solid #e5e5e5;margin-top:30px}
+.jobplaceholder p{color:var(--muted)}
+.contact{background:var(--navy);color:white}
+.contact .section-title{color:white}
+.contact .lead{color:#d0d7df}
+.contactgrid{display:grid;grid-template-columns:1fr 1fr;gap:55px;margin-top:40px}
+.contactitem{padding:18px 0;border-bottom:1px solid #415168}
+.contactitem strong{display:block;color:var(--gold)}
+.contactform{background:white;padding:30px;color:var(--navy)}
+.contactform input,.contactform textarea{width:100%;padding:13px;margin:8px 0 14px;border:1px solid #ddd}
+.contactform label{font-size:13px}
+.faqgrid{max-width:850px;margin:35px auto}
+details{padding:20px 0;border-bottom:1px solid #ddd}
+summary{cursor:pointer;font-weight:bold;color:var(--navy)}
+details p{color:var(--muted);padding-top:12px}
+.insights{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:35px}
+.article{border:1px solid #e7e7e7}
+.article img{width:100%;height:190px;object-fit:cover}
+.article div{padding:22px}
+.article h3{font:21px Georgia,serif;color:var(--navy);margin:8px 0}
+.article p{font-size:14px;color:var(--muted)}
+.cta{background:var(--gold);padding:65px 0;text-align:center;color:var(--navy)}
+.cta h2{font:36px Georgia,serif;margin-bottom:15px}
+footer{background:#04101f;color:#cbd2dc;padding:55px 0 20px}
+.footergrid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:35px}
+footer h3{color:var(--gold);font:20px Georgia,serif;margin-bottom:15px}
+footer a{display:block;font-size:13px;margin:9px 0;color:#cbd2dc}
+footer p{font-size:13px}
+.copyright{border-top:1px solid #344052;margin-top:35px;padding-top:20px;text-align:center;font-size:12px}
+@media(max-width:950px){
+ nav{display:none;position:absolute;top:84px;left:0;right:0;background:var(--navy);padding:25px;flex-direction:column;align-items:flex-start}
+ nav.open{display:flex}
+ .menu{display:block}
+ .services{grid-template-columns:repeat(2,1fr)}
+ .process{grid-template-columns:repeat(2,1fr)}
+ .footergrid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:650px){
+ .topbar{display:none}
+ .nav{min-height:72px}
+ .logo{font-size:21px}
+ .hero{min-height:570px}
+ .hero-content{padding:75px 0}
+ .searchbar,.jobsearch{flex-direction:column}
+ .statgrid,.featuregrid,.reason-grid,.methodgrid,.teamgrid,.insights,.split,.story,.contactgrid{grid-template-columns:1fr}
+ .services{grid-template-columns:1fr}
+ .process{grid-template-columns:1fr}
+ section{padding:65px 0}
+ .footergrid{grid-template-columns:1fr}
+ .outlinebtn{margin:12px 0 0}
+}
+</style>
 </head>
+
 <body>
-  <header>
-    <div class="brand">ELEVORIAN</div>
-    <nav>
-      <a href="#about">About</a>
-      <a href="#services">Services</a>
-      <a href="#opportunities">Opportunities</a>
-      <a href="#contact">Contact</a>
-    </nav>
-  </header>
+<div class="topbar">
+  <span>EXECUTIVE SEARCH · LEADERSHIP ADVISORY</span>
+  <span>Elevating People. Empowering Leadership. Transforming Futures.</span>
+</div>
 
-  <main>
-    <section class="hero">
-      <small>EXECUTIVE SEARCH & LEADERSHIP ADVISORY</small>
-      <h1>Elevating People. Empowering Leadership.</h1>
-      <p>We connect exceptional talent with meaningful leadership opportunities, helping organisations build the leadership capacity to shape tomorrow.</p>
-      <a class="btn" href="#contact">Connect With Our Team</a>
-    </section>
+<header>
+<div class="container nav">
+  <a class="logo" href="#home">ELEVORIAN<span>EXECUTIVE SEARCH</span></a>
+  <button class="menu" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#opportunities">Career Jobs</a>
+    <a href="#employers">Companies</a>
+    <a href="#services">Recruitment</a>
+    <a href="#about">About</a>
+    <a href="#team">Team</a>
+    <a href="#insights">Intelligence</a>
+    <a href="#insights">News</a>
+    <a href="#contact">Contact</a>
+    <a class="navbtn" href="#contact">Connect With Us</a>
+  </nav>
+</div>
+</header>
 
-    <section id="about">
-      <div class="eyebrow">WHO WE ARE</div>
-      <h2>Leadership that moves organisations forward.</h2>
-      <p class="intro">Elevorian Executive Search is committed to identifying exceptional professionals and connecting organisations with the leadership talent they need to grow, transform and excel.</p>
-    </section>
+<main>
+<section class="hero" id="home">
+<div class="container hero-content">
+  <div class="eyebrow">Executive Search · Leadership Advisory</div>
+  <h1>Where Exceptional Leaders Find Their Next Chapter</h1>
+  <p>Connecting outstanding professionals with meaningful opportunities and helping organisations discover the leadership talent that moves them forward.</p>
+  <div class="searchbar">
+    <input id="heroSearch" placeholder="Job title, skill or opportunity">
+    <button class="goldbtn" onclick="document.getElementById('jobSearch').value=document.getElementById('heroSearch').value;document.getElementById('opportunities').scrollIntoView()">Search Opportunities</button>
+  </div>
+  <a class="goldbtn" href="#opportunities">Explore Opportunities</a>
+  <a class="outlinebtn" href="#contact">Submit Your CV</a>
+</div>
+</section>
 
-    <section class="dark" id="services">
-      <div class="eyebrow">WHAT WE DO</div>
-      <h2>Our Services</h2>
-      <p class="intro">Thoughtful talent solutions designed around people, performance and long-term impact.</p>
-      <div class="grid">
-        <div class="card"><h3>Executive Search</h3><p>Identifying and engaging accomplished leaders for critical executive appointments.</p></div>
-        <div class="card"><h3>Leadership Advisory</h3><p>Supporting organisations as they consider leadership capability and succession needs.</p></div>
-        <div class="card"><h3>Talent Acquisition</h3><p>Connecting businesses with skilled professionals who can make a meaningful contribution.</p></div>
-        <div class="card"><h3>Career Opportunities</h3><p>Helping experienced professionals explore relevant next steps in their careers.</p></div>
-      </div>
-    </section>
+<div class="stats">
+<div class="container statgrid">
+  <div class="stat"><strong>People</strong><span>AT THE HEART OF EVERY SEARCH</span></div>
+  <div class="stat"><strong>Purpose</strong><span>BEHIND EVERY APPOINTMENT</span></div>
+  <div class="stat"><strong>Progress</strong><span>IN EVERY CAREER JOURNEY</span></div>
+</div>
+</div>
 
-    <section id="opportunities">
-      <div class="eyebrow">CAREER POSSIBILITIES</div>
-      <h2>Explore Opportunities</h2>
-      <p class="intro">Discover professional opportunities and leadership pathways. Our team can help you explore possibilities aligned with your experience and ambitions.</p>
-    </section>
+<section>
+<div class="container center">
+  <div class="eyebrow">The Elevorian Standard</div>
+  <h2 class="section-title">Leadership Begins With the Right Connection</h2>
+  <p class="lead">Every organisation has a defining moment. Every professional has the potential for a next chapter. Our work is about bringing the right people and possibilities together.</p>
+  <div class="featuregrid">
+    <div class="feature"><div class="number">01</div><h3>Discretion</h3><p>We approach professional conversations with care, respect and appropriate confidentiality.</p></div>
+    <div class="feature"><div class="number">02</div><h3>Rigour</h3><p>We value thoughtful assessment, relevant experience and a considered approach to every search.</p></div>
+    <div class="feature"><div class="number">03</div><h3>Perspective</h3><p>We look beyond job titles to understand leadership capability, ambition and organisational needs.</p></div>
+  </div>
+</div>
+</section>
 
-    <section class="contact" id="contact">
-      <div class="eyebrow">LET'S CONNECT</div>
-      <h2>Start a Conversation</h2>
-      <p>Whether you are building a leadership team or exploring your next career move, we welcome the opportunity to connect.</p>
-      <a class="btn" href="mailto:solomonemmanuel.careercoach@gmail.com">Email Our Team</a>
-    </section>
-  </main>
+<section class="soft">
+<div class="container split">
+  <img class="photo" src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1100&q=85" alt="Modern executive office">
+  <div>
+    <div class="eyebrow">The Challenge</div>
+    <h2 class="section-title">Finding the Right Leadership Is Not Always Simple</h2>
+    <p class="lead" style="margin:0">The search for exceptional talent can be complex. Organisations need people who can deliver, while experienced professionals need opportunities that reflect their capabilities.</p>
+    <ul class="checklist">
+      <li>Finding the right experience for critical roles.</li>
+      <li>Identifying leadership potential beyond a CV.</li>
+      <li>Bringing clarity to complex hiring decisions.</li>
+      <li>Creating meaningful professional connections.</li>
+    </ul>
+  </div>
+</div>
+</section>
 
-  <footer>© 2026 Elevorian Executive Search. All rights reserved.</footer>
+<section>
+<div class="container">
+  <div class="center">
+    <div class="eyebrow">Why Elevorian</div>
+    <h2 class="section-title">A Considered Approach to Executive Search</h2>
+    <p class="lead">Our approach is grounded in professionalism, thoughtful engagement and an understanding of the people behind every appointment.</p>
+  </div>
+  <div class="reason-grid">
+    <div class="reason"><div class="number">01</div><h3>Personal Engagement</h3><p>We value direct, meaningful conversations with professionals and employers.</p></div>
+    <div class="reason"><div class="number">02</div><h3>Leadership Perspective</h3><p>We consider the broader impact of a leadership appointment.</p></div>
+    <div class="reason"><div class="number">03</div><h3>Professional Integrity</h3><p>We believe in honest communication and responsible representation.</p></div>
+    <div class="reason"><div class="number">04</div><h3>Relevant Connections</h3><p>We focus on alignment between experience, opportunity and organisational needs.</p></div>
+    <div class="reason"><div class="number">05</div><h3>Global Outlook</h3><p>We recognise the changing nature of leadership and professional markets.</p></div>
+    <div class="reason"><div class="number">06</div><h3>Long-Term Thinking</h3><p>We value relationships that extend beyond a single recruitment process.</p></div>
+  </div>
+</div>
+</section>
+
+<section class="audience" id="employers">
+<div class="container center">
+  <div class="eyebrow">Who We Work With</div>
+  <h2 class="section-title">Connecting Every Side of Leadership</h2>
+  <p class="lead">A considered search experience for organisations, executives and accomplished professionals.</p>
+  <div class="featuregrid">
+    <div class="feature"><div class="number">01</div><h3>For Professionals</h3><p>Explore career possibilities, share your professional background and discover relevant opportunities.</p><a class="goldbtn" href="#opportunities">Explore Careers</a></div>
+    <div class="feature"><div class="number">02</div><h3>For Employers</h3><p>Discuss leadership requirements, talent needs and recruitment priorities with our team.</p><a class="goldbtn" href="#contact">Hire Talent</a></div>
+    <div class="feature"><div class="number">03</div><h3>For Leaders</h3><p>Engage in thoughtful conversations about leadership, professional growth and future possibilities.</p><a class="goldbtn" href="#contact">Connect</a></div>
+  </div>
+</div>
+</section>
+
+<section id="services">
+<div class="container">
+  <div class="center">
+    <div class="eyebrow">Our Services</div>
+    <h2 class="section-title">Comprehensive Search & Talent Solutions</h2>
+    <p class="lead">Services designed to support organisations and professionals through important career and leadership decisions.</p>
+  </div>
+  <div class="services">
+    <div class="service"><div class="number">01</div><h3>Executive Search</h3><p>Identifying experienced leaders for senior and executive appointments.</p></div>
+    <div class="service"><div class="number">02</div><h3>Leadership Recruitment</h3><p>Connecting organisations with people who can guide teams and strategy.</p></div>
+    <div class="service"><div class="number">03</div><h3>Talent Acquisition</h3><p>Supporting recruitment needs across specialist and professional functions.</p></div>
+    <div class="service"><div class="number">04</div><h3>Career Advisory</h3><p>Helping professionals consider their experience and potential next steps.</p></div>
+    <div class="service"><div class="number">05</div><h3>Talent Mapping</h3><p>Developing a clearer view of relevant talent markets and capabilities.</p></div>
+    <div class="service"><div class="number">06</div><h3>Market Insight</h3><p>Exploring hiring developments and leadership trends.</p></div>
+    <div class="service"><div class="number">07</div><h3>Leadership Assessment</h3><p>Considering experience, responsibilities and role alignment.</p></div>
+    <div class="service"><div class="number">08</div><h3>Interim Search</h3><p>Supporting organisations considering temporary leadership requirements.</p></div>
+  </div>
+</div>
+</section>
+
+<section class="soft">
+<div class="container center">
+  <div class="eyebrow">Our Process</div>
+  <h2 class="section-title">How It Works</h2>
+  <p class="lead">A clear and thoughtful process from the first conversation to the next step.</p>
+  <div class="process">
+    <div class="step"><b>01</b><h3>Understand</h3><p>We begin by understanding the organisation's needs or the professional's career direction.</p></div>
+    <div class="step"><b>02</b><h3>Explore</h3><p>We consider experience, priorities, role requirements and relevant possibilities.</p></div>
+    <div class="step"><b>03</b><h3>Evaluate</h3><p>We assess alignment and identify the most relevant next steps.</p></div>
+    <div class="step"><b>04</b><h3>Connect</h3><p>We facilitate appropriate conversations between relevant parties.</p></div>
+    <div class="step"><b>05</b><h3>Progress</h3><p>We support communication as the process moves forward.</p></div>
+  </div>
+</div>
+</section>
+
+<section class="method">
+<div class="container center">
+  <div class="eyebrow">Our Approach</div>
+  <h2 class="section-title">The Elevorian Method</h2>
+  <p class="lead">Three principles guide the way we approach every professional relationship.</p>
+  <div class="methodgrid">
+    <div class="methodcard"><div class="number">01</div><h3>Listen With Purpose</h3><p>Understand the context, expectations and ambitions behind every search.</p></div>
+    <div class="methodcard"><div class="number">02</div><h3>Search With Insight</h3><p>Look beyond surface-level credentials to understand experience and potential.</p></div>
+    <div class="methodcard"><div class="number">03</div><h3>Build With Trust</h3><p>Maintain clear communication and thoughtful professional relationships.</p></div>
+  </div>
+</div>
+</section>
+
+<section id="about">
+<div class="container story">
+  <img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1100&q=85" alt="Professionals working together">
+  <div>
+    <div class="eyebrow">Our Story</div>
+    <h2 class="section-title">The Elevorian Difference</h2>
+    <p>Elevorian Executive Search is built around a simple belief: the right people can transform organisations, strengthen leadership and create lasting progress.</p>
+    <p>We bring together a people-centred perspective and a considered approach to executive search, professional recruitment and career possibilities.</p>
+    <p>Our ambition is to create meaningful connections between exceptional talent and organisations with a vision for the future.</p>
+    <h3 style="font-family:Georgia;color:#102b49;margin-top:20px">Our Mission</h3>
+    <p>To elevate people, empower leadership and contribute to stronger professional futures.</p>
+  </div>
+</div>
+</section>
+
+<section class="soft" id="team">
+<div class="container center">
+  <div class="eyebrow">Our People</div>
+  <h2 class="section-title">Meet the Team Behind Elevorian</h2>
+  <p class="lead">Our team is committed to thoughtful engagement, professional standards and meaningful talent connections.</p>
+  <div class="teamgrid">
+    <div class="teamcard"><div class="avatar">E</div><h3>Executive Search</h3><p>Leadership appointments and strategic talent engagement.</p></div>
+    <div class="teamcard"><div class="avatar">T</div><h3>Talent Advisory</h3><p>Professional engagement and career direction.</p></div>
+    <div class="teamcard"><div class="avatar">C</div><h3>Client Partnerships</h3><p>Understanding organisational hiring priorities.</p></div>
+  </div>
+</div>
+</section>
+
+<section class="jobs" id="opportunities">
+<div class="container center">
+  <div class="eyebrow">Career Opportunities</div>
+  <h2 class="section-title">Explore Your Next Opportunity</h2>
+  <p class="lead">Search for professional and leadership opportunities. Published openings will appear here as they are added by our team.</p>
+  <div class="jobsearch">
+    <input id="jobSearch" placeholder="Search by title, skill or keyword">
+    <button class="goldbtn" onclick="alert('The live job search will be connected to our opportunities database in the next development step.')">Search Jobs</button>
+  </div>
+  <div class="jobplaceholder">
+    <h3 style="font-family:Georgia;color:#102b49">Your Next Chapter Starts Here</h3>
+    <p>New opportunities will be displayed in this section when published.</p>
+    <br><a class="goldbtn" href="#contact">Register Your Interest</a>
+  </div>
+</div>
+</section>
+
+<section class="cta">
+<div class="container">
+  <h2>Ready to Take the Next Step?</h2>
+  <p>Let's start a conversation about your leadership or talent requirements.</p>
+  <br><a class="goldbtn" href="#contact">Connect With Elevorian</a>
+</div>
+</section>
+
+<section class="contact" id="contact">
+<div class="container">
+  <div class="center">
+    <div class="eyebrow">Let's Connect</div>
+    <h2 class="section-title">Start a Conversation</h2>
+    <p class="lead">Whether you are exploring a career opportunity or seeking exceptional talent, we welcome your enquiry.</p>
+  </div>
+  <div class="contactgrid">
+    <div>
+      <div class="contactitem"><strong>Company</strong>Elevorian Executive Search</div>
+      <div class="contactitem"><strong>Email</strong>solomonemmanuel.careercoach@gmail.com</div>
+      <div class="contactitem"><strong>Enquiries</strong>Executive Search · Recruitment · Career Opportunities</div>
+      <div class="contactitem"><strong>Our Commitment</strong>Professionalism, discretion and meaningful connections.</div>
+    </div>
+    <form class="contactform" onsubmit="event.preventDefault();window.location.href='mailto:solomonemmanuel.careercoach@gmail.com?subject='+encodeURIComponent(document.getElementById('subject').value)+'&body='+encodeURIComponent(document.getElementById('message').value)">
+      <h3 style="font:25px Georgia;margin-bottom:15px">Send an Enquiry</h3>
+      <label>Your Name</label><input required placeholder="Full name">
+      <label>Email Address</label><input type="email" required placeholder="Your email">
+      <label>Subject</label><input id="subject" required placeholder="How can we help?">
+      <label>Message</label><textarea id="message" rows="5" required placeholder="Write your message"></textarea>
+      <button class="goldbtn" type="submit">Send Enquiry</button>
+      <p style="font-size:11px;color:#697586;margin-top:12px">This initial form opens your email application. Database submission will be connected separately.</p>
+    </form>
+  </div>
+</div>
+</section>
+
+<section>
+<div class="container center">
+  <div class="eyebrow">Frequently Asked Questions</div>
+  <h2 class="section-title">Questions & Answers</h2>
+  <div class="faqgrid">
+    <details><summary>What does Elevorian Executive Search do?</summary><p>We focus on executive search, leadership recruitment, talent engagement and professional career opportunities.</p></details>
+    <details><summary>How can I explore career opportunities?</summary><p>Visit our opportunities section and contact our team to register your professional interest.</p></details>
+    <details><summary>Can organisations discuss recruitment needs?</summary><p>Yes. Employers can contact our team to discuss leadership and recruitment requirements.</p></details>
+    <details><summary>How do I submit my CV?</summary><p>Contact our team by email to discuss submitting your professional profile securely.</p></details>
+    <details><summary>Is my information treated confidentially?</summary><p>We aim to handle professional enquiries responsibly. Please do not send passwords, financial information or other highly sensitive details through general enquiries.</p></details>
+  </div>
+</div>
+</section>
+
+<section class="soft" id="insights">
+<div class="container">
+  <div class="center">
+    <div class="eyebrow">Insights & Resources</div>
+    <h2 class="section-title">Perspectives on Leadership and Careers</h2>
+    <p class="lead">Ideas and guidance for professionals, leaders and organisations navigating a changing world of work.</p>
+  </div>
+  <div class="insights">
+    <article class="article"><img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=700&q=80" alt="Business strategy"><div><span class="eyebrow">Leadership</span><h3>What Makes Leadership Effective?</h3><p>Exploring the qualities that help leaders guide teams and organisations through change.</p></div></article>
+    <article class="article"><img src="https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=700&q=80" alt="Professional meeting"><div><span class="eyebrow">Careers</span><h3>Planning Your Next Career Chapter</h3><p>How experienced professionals can evaluate their strengths and future direction.</p></div></article>
+    <article class="article"><img src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=700&q=80" alt="Team collaboration"><div><span class="eyebrow">Talent</span><h3>Building Stronger Leadership Teams</h3><p>Why thoughtful hiring and clear expectations matter to organisational success.</p></div></article>
+  </div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="container">
+  <div class="footergrid">
+    <div><div class="logo">ELEVORIAN<span>EXECUTIVE SEARCH</span></div><br><p>Elevating People. Empowering Leadership. Transforming Futures.</p><p style="margin-top:15px">Connecting talent, leadership and opportunity.</p></div>
+    <div><h3>Explore</h3><a href="#home">Home</a><a href="#about">About Us</a><a href="#services">Our Services</a><a href="#team">Our Team</a></div>
+    <div><h3>Opportunities</h3><a href="#opportunities">Career Jobs</a><a href="#employers">For Employers</a><a href="#contact">Submit an Enquiry</a><a href="#insights">Insights</a></div>
+    <div><h3>Contact</h3><a href="mailto:solomonemmanuel.careercoach@gmail.com">Email Our Team</a><a href="#contact">Contact Us</a><a href="#contact">Privacy & Enquiries</a></div>
+  </div>
+  <div class="copyright">© 2026 Elevorian Executive Search. All rights reserved.</div>
+</div>
+</footer>
 </body>
 </html>
