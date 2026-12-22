@@ -99,6 +99,11 @@ section{padding:90px 0}
 .jobsearch input{flex:1;min-width:0;padding:14px;border:1px solid #ddd}
 .jobplaceholder{background:white;padding:35px;text-align:center;border:1px solid #e5e5e5;margin-top:30px}
 .jobplaceholder p{color:var(--muted)}
+.application-form{background:white;padding:30px;margin-top:35px;text-align:left}
+.application-form input,.application-form textarea{width:100%;padding:13px;margin:8px 0 14px;border:1px solid #ddd}
+.application-form label{font-size:13px}
+.application-form button:disabled{opacity:.6;cursor:wait}
+#applicationMessage{margin-top:12px;color:var(--navy);font-size:14px}
 .contact{background:var(--navy);color:white}
 .contact .section-title{color:white}
 .contact .lead{color:#d0d7df}
@@ -323,15 +328,15 @@ footer p{font-size:13px}
 </div>
 </section>
 
+<!-- DYNAMIC TEAM SECTION -->
 <section class="soft" id="team">
 <div class="container center">
   <div class="eyebrow">Our People</div>
   <h2 class="section-title">Meet the Team Behind Elevorian</h2>
-  <p class="lead">Our team is committed to thoughtful engagement, professional standards and meaningful talent connections.</p>
-  <div class="teamgrid">
-    <div class="teamcard"><div class="avatar">E</div><h3>Executive Search</h3><p>Leadership appointments and strategic talent engagement.</p></div>
-    <div class="teamcard"><div class="avatar">T</div><h3>Talent Advisory</h3><p>Professional engagement and career direction.</p></div>
-    <div class="teamcard"><div class="avatar">C</div><h3>Client Partnerships</h3><p>Understanding organisational hiring priorities.</p></div>
+  <p class="lead">Meet the professionals whose experience and expertise contribute to our work.</p>
+
+  <div class="teamgrid" id="teamProfiles">
+    <p class="lead">Loading our team...</p>
   </div>
 </div>
 </section>
@@ -350,6 +355,7 @@ footer p{font-size:13px}
     <p>New opportunities will be displayed in this section when published.</p>
     <br><a class="goldbtn" href="#contact">Register Your Interest</a>
   </div>
+
   <div class="application-form" id="apply">
   <h2 class="section-title">Apply for an Opportunity</h2>
   <p class="lead">Submit your details and CV for consideration by our team.</p>
@@ -360,11 +366,9 @@ footer p{font-size:13px}
     <input type="tel" name="phone" placeholder="Phone Number">
 
     <label for="applicationCV">Upload Your CV (PDF, DOC or DOCX — max 5 MB)</label>
-    <input type="file" id="applicationCV" name="cv"
-      accept=".pdf,.doc,.docx" required>
+    <input type="file" id="applicationCV" name="cv" accept=".pdf,.doc,.docx" required>
 
-    <textarea name="cover_letter" placeholder="Cover Letter (optional)"
-      rows="5"></textarea>
+    <textarea name="cover_letter" placeholder="Cover Letter (optional)" rows="5"></textarea>
 
     <button type="submit" class="goldbtn">Submit Application</button>
     <p id="applicationMessage"></p>
@@ -416,7 +420,7 @@ footer p{font-size:13px}
     <details><summary>What does Elevorian Executive Search do?</summary><p>We focus on executive search, leadership recruitment, talent engagement and professional career opportunities.</p></details>
     <details><summary>How can I explore career opportunities?</summary><p>Visit our opportunities section and contact our team to register your professional interest.</p></details>
     <details><summary>Can organisations discuss recruitment needs?</summary><p>Yes. Employers can contact our team to discuss leadership and recruitment requirements.</p></details>
-    <details><summary>How do I submit my CV?</summary><p>Contact our team by email to discuss submitting your professional profile securely.</p></details>
+    <details><summary>How do I submit my CV?</summary><p>Use the application form on this page to submit your professional profile securely.</p></details>
     <details><summary>Is my information treated confidentially?</summary><p>We aim to handle professional enquiries responsibly. Please do not send passwords, financial information or other highly sensitive details through general enquiries.</p></details>
   </div>
 </div>
@@ -442,41 +446,97 @@ footer p{font-size:13px}
   <div class="container" style="text-align:center; padding:50px 20px;">
     <span class="eyebrow">PRIVATE ADMINISTRATION</span>
     <h2 class="section-title">Administrator Access</h2>
-    <p class="lead">
-      Access the private Elevorian Executive Search management dashboard.
-    </p>
+    <p class="lead">Access the private Elevorian Executive Search management dashboard.</p>
     <a href="admin.html" class="goldbtn">Admin Login</a>
   </div>
 </section>
+
+<footer>
 <div class="container">
   <div class="footergrid">
     <div><div class="logo">ELEVORIAN<span>EXECUTIVE SEARCH</span></div><br><p>Elevating People. Empowering Leadership. Transforming Futures.</p><p style="margin-top:15px">Connecting talent, leadership and opportunity.</p></div>
     <div><h3>Explore</h3><a href="#home">Home</a><a href="#about">About Us</a><a href="#services">Our Services</a><a href="#team">Our Team</a></div>
     <div><h3>Opportunities</h3><a href="#opportunities">Career Jobs</a><a href="#employers">For Employers</a><a href="#contact">Submit an Enquiry</a><a href="#insights">Insights</a></div>
     <div>
-  <h3>Contact</h3>
-  <a href="mailto:solomonemmanuel.careercoach@gmail.com">Email Our Team</a>
-  <a href="#contact">Contact Us</a>
-  <a href="#contact">Privacy & Enquiries</a>
-  <a href="admin.html">Admin Login</a>
-</div>
+      <h3>Contact</h3>
+      <a href="mailto:solomonemmanuel.careercoach@gmail.com">Email Our Team</a>
+      <a href="#contact">Contact Us</a>
+      <a href="#contact">Privacy & Enquiries</a>
+      <a href="admin.html">Admin Login</a>
+    </div>
   </div>
   <div class="copyright">© 2026 Elevorian Executive Search. All rights reserved.</div>
 </div>
 </footer>
-  
-<!-- Supabase connection -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-  const SUPABASE_URL = "https://wtcpuvbckrjepshfpotm.supabase.co";
-  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_nPDe04fRPaYAXilaf9rmeg_d3cm_IKp";
 
-  const supabase = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
-  );
-</script>
-  <script>
+<!-- SUPABASE CONNECTION -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://wtcpuvbckrjepshfpotm.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_nPDe04fRPaYAXilaf9rmeg_d3cm_IKp";
+
+const supabase = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+/* PUBLIC TEAM PROFILES */
+async function loadTeamProfiles() {
+  const teamContainer = document.getElementById("teamProfiles");
+
+  try {
+    const { data, error } = await supabase
+      .from("candidates")
+      .select("id, full_name, current_position, location, bio")
+      .eq("show_on_team", true)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      teamContainer.innerHTML =
+        '<p class="lead">Our team profiles will be introduced here soon.</p>';
+      return;
+    }
+
+    teamContainer.innerHTML = data.map(candidate => {
+      const name = escapeTeamText(candidate.full_name || "Team Member");
+      const position = escapeTeamText(candidate.current_position || "");
+      const location = escapeTeamText(candidate.location || "");
+      const bio = escapeTeamText(candidate.bio || "");
+
+      return `
+        <div class="teamcard">
+          <div class="avatar">${name.charAt(0).toUpperCase()}</div>
+          <h3>${name}</h3>
+          ${position ? `<p>${position}</p>` : ""}
+          ${location ? `<p>${location}</p>` : ""}
+          ${bio ? `<p>${bio}</p>` : ""}
+        </div>
+      `;
+    }).join("");
+
+  } catch (error) {
+    console.error("Team loading error:", error);
+    teamContainer.innerHTML =
+      '<p class="lead">Team profiles are temporarily unavailable.</p>';
+  }
+}
+
+function escapeTeamText(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+loadTeamProfiles();
+
+/* APPLICATION SUBMISSION */
 document.getElementById("applicationForm").addEventListener("submit", async function(event) {
   event.preventDefault();
 
