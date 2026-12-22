@@ -99,11 +99,23 @@ section{padding:90px 0}
 .jobsearch input{flex:1;min-width:0;padding:14px;border:1px solid #ddd}
 .jobplaceholder{background:white;padding:35px;text-align:center;border:1px solid #e5e5e5;margin-top:30px}
 .jobplaceholder p{color:var(--muted)}
+.job-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:30px;text-align:left}
+.job-card{background:white;padding:27px;border:1px solid #e5e5e5;border-top:3px solid var(--gold)}
+.job-card h3{font:24px Georgia,serif;color:var(--navy);margin:8px 0 12px}
+.job-meta{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.job-meta span{background:var(--cream);padding:5px 10px;font-size:12px;color:#425064}
+.job-card p{font-size:14px;color:var(--muted);margin:10px 0}
+.job-card details{margin:15px 0;border-top:1px solid #eee;padding-top:12px}
+.job-card summary{font-size:13px}
+.job-card details p{white-space:pre-line}
+.job-apply{margin-top:12px}
+#jobsMessage{margin:25px auto;color:var(--muted);font-size:14px}
 .application-form{background:white;padding:30px;margin-top:35px;text-align:left}
 .application-form input,.application-form textarea{width:100%;padding:13px;margin:8px 0 14px;border:1px solid #ddd}
 .application-form label{font-size:13px}
 .application-form button:disabled{opacity:.6;cursor:wait}
 #applicationMessage{margin-top:12px;color:var(--navy);font-size:14px}
+#selectedJobNotice{font-size:13px;color:var(--navy);margin:8px 0 15px}
 .contact{background:var(--navy);color:white}
 .contact .section-title{color:white}
 .contact .lead{color:#d0d7df}
@@ -146,7 +158,7 @@ footer p{font-size:13px}
  .hero{min-height:570px}
  .hero-content{padding:75px 0}
  .searchbar,.jobsearch{flex-direction:column}
- .statgrid,.featuregrid,.reason-grid,.methodgrid,.teamgrid,.insights,.split,.story,.contactgrid{grid-template-columns:1fr}
+ .statgrid,.featuregrid,.reason-grid,.methodgrid,.teamgrid,.insights,.split,.story,.contactgrid,.job-list{grid-template-columns:1fr}
  .services{grid-template-columns:1fr}
  .process{grid-template-columns:1fr}
  section{padding:65px 0}
@@ -189,7 +201,7 @@ footer p{font-size:13px}
   <p>Connecting outstanding professionals with meaningful opportunities and helping organisations discover the leadership talent that moves them forward.</p>
   <div class="searchbar">
     <input id="heroSearch" placeholder="Job title, skill or opportunity">
-    <button class="goldbtn" onclick="document.getElementById('jobSearch').value=document.getElementById('heroSearch').value;document.getElementById('opportunities').scrollIntoView()">Search Opportunities</button>
+    <button class="goldbtn" id="heroSearchButton">Search Opportunities</button>
   </div>
   <a class="goldbtn" href="#opportunities">Explore Opportunities</a>
   <a class="outlinebtn" href="#contact">Submit Your CV</a>
@@ -328,7 +340,6 @@ footer p{font-size:13px}
 </div>
 </section>
 
-<!-- DYNAMIC TEAM SECTION -->
 <section class="soft" id="team">
 <div class="container center">
   <div class="eyebrow">Our People</div>
@@ -344,35 +355,38 @@ footer p{font-size:13px}
 <div class="container center">
   <div class="eyebrow">Career Opportunities</div>
   <h2 class="section-title">Explore Your Next Opportunity</h2>
-  <p class="lead">Search for professional and leadership opportunities. Published openings will appear here as they are added by our team.</p>
+  <p class="lead">Search for professional and leadership opportunities. Published openings are displayed here as they are added by our team.</p>
+
   <div class="jobsearch">
-    <input id="jobSearch" placeholder="Search by title, skill or keyword">
-    <button class="goldbtn" onclick="alert('The live job search will be connected to our opportunities database in the next development step.')">Search Jobs</button>
+    <input id="jobSearch" type="search" placeholder="Search by title, skill or keyword">
+    <button class="goldbtn" id="jobSearchButton" type="button">Search Jobs</button>
   </div>
-  <div class="jobplaceholder">
-    <h3 style="font-family:Georgia;color:#102b49">Your Next Chapter Starts Here</h3>
-    <p>New opportunities will be displayed in this section when published.</p>
-    <br><a class="goldbtn" href="#contact">Register Your Interest</a>
-  </div>
+
+  <p id="jobsMessage" role="status">Loading published opportunities...</p>
+  <div class="job-list" id="jobListings"></div>
 
   <div class="application-form" id="apply">
-  <h2 class="section-title">Apply for an Opportunity</h2>
-  <p class="lead">Submit your details and CV for consideration by our team.</p>
+    <h2 class="section-title">Apply for an Opportunity</h2>
+    <p class="lead">Submit your details and CV for consideration by our team.</p>
 
-  <form id="applicationForm" enctype="multipart/form-data">
-    <input type="text" name="full_name" placeholder="Full Name" required>
-    <input type="email" name="email" placeholder="Email Address" required>
-    <input type="tel" name="phone" placeholder="Phone Number">
+    <p id="selectedJobNotice">Selected opportunity: General application</p>
 
-    <label for="applicationCV">Upload Your CV (PDF, DOC or DOCX — max 5 MB)</label>
-    <input type="file" id="applicationCV" name="cv" accept=".pdf,.doc,.docx" required>
+    <form id="applicationForm" enctype="multipart/form-data">
+      <input type="hidden" id="selectedJobTitle" name="job_title" value="">
 
-    <textarea name="cover_letter" placeholder="Cover Letter (optional)" rows="5"></textarea>
+      <input type="text" name="full_name" placeholder="Full Name" required>
+      <input type="email" name="email" placeholder="Email Address" required>
+      <input type="tel" name="phone" placeholder="Phone Number">
 
-    <button type="submit" class="goldbtn">Submit Application</button>
-    <p id="applicationMessage"></p>
-  </form>
-</div>
+      <label for="applicationCV">Upload Your CV (PDF, DOC or DOCX — max 5 MB)</label>
+      <input type="file" id="applicationCV" name="cv" accept=".pdf,.doc,.docx" required>
+
+      <textarea name="cover_letter" placeholder="Cover Letter (optional)" rows="5"></textarea>
+
+      <button type="submit" class="goldbtn">Submit Application</button>
+      <p id="applicationMessage"></p>
+    </form>
+  </div>
 </div>
 </section>
 
@@ -468,7 +482,6 @@ footer p{font-size:13px}
 </div>
 </footer>
 
-<!-- SUPABASE CONNECTION -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
@@ -476,11 +489,21 @@ footer p{font-size:13px}
   const SUPABASE_URL = "https://wtcpuvbckrjepshfpotm.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_nPDe04fRPaYAXilaf9rmeg_d3cm_IKp";
 
-  // Create the Supabase client using a unique variable name.
   const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_PUBLISHABLE_KEY
   );
+
+  /* SAFE TEXT DISPLAY */
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[character]);
+  }
 
   /* PUBLIC TEAM PROFILES */
   async function loadTeamProfiles() {
@@ -502,10 +525,10 @@ footer p{font-size:13px}
       }
 
       teamContainer.innerHTML = data.map(candidate => {
-        const name = escapeTeamText(candidate.full_name || "Team Member");
-        const position = escapeTeamText(candidate.current_position || "");
-        const location = escapeTeamText(candidate.location || "");
-        const bio = escapeTeamText(candidate.bio || "");
+        const name = escapeHTML(candidate.full_name || "Team Member");
+        const position = escapeHTML(candidate.current_position || "");
+        const location = escapeHTML(candidate.location || "");
+        const bio = escapeHTML(candidate.bio || "");
 
         return `
           <div class="teamcard">
@@ -525,17 +548,179 @@ footer p{font-size:13px}
     }
   }
 
-  function escapeTeamText(value) {
-    return String(value).replace(/[&<>"']/g, character => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    })[character]);
+  /* PUBLIC PUBLISHED JOBS */
+  let publishedJobs = [];
+
+  async function loadJobs() {
+    const jobsContainer = document.getElementById("jobListings");
+    const jobsMessage = document.getElementById("jobsMessage");
+
+    jobsMessage.textContent = "Loading published opportunities...";
+    jobsContainer.innerHTML = "";
+
+    try {
+      const { data, error } = await supabaseClient
+        .from("job_opportunities")
+        .select("id, title, department, location, employment_type, salary_range, description, responsibilities, qualifications, status")
+        .eq("status", "published");
+
+      if (error) throw error;
+
+      publishedJobs = data || [];
+
+      if (publishedJobs.length === 0) {
+        jobsMessage.textContent =
+          "There are currently no published opportunities. Please check back soon.";
+        return;
+      }
+
+      jobsMessage.textContent =
+        `${publishedJobs.length} published opportunity${publishedJobs.length === 1 ? "" : "ies"} available.`;
+
+      displayJobs(publishedJobs);
+
+    } catch (error) {
+      console.error("Job loading error:", error);
+
+      jobsMessage.textContent =
+        "We couldn't load opportunities right now. Please try again later.";
+
+      jobsContainer.innerHTML = "";
+    }
+  }
+
+  /* DISPLAY JOB CARDS */
+  function displayJobs(jobs) {
+    const jobsContainer = document.getElementById("jobListings");
+    const jobsMessage = document.getElementById("jobsMessage");
+
+    if (!jobs || jobs.length === 0) {
+      jobsContainer.innerHTML = "";
+      jobsMessage.textContent =
+        "No matching opportunities found. Try another search.";
+      return;
+    }
+
+    jobsMessage.textContent =
+      `${jobs.length} matching opportunit${jobs.length === 1 ? "y" : "ies"}.`;
+
+    jobsContainer.innerHTML = jobs.map(job => {
+      const title = escapeHTML(job.title || "Opportunity");
+      const department = escapeHTML(job.department || "");
+      const location = escapeHTML(job.location || "");
+      const employment = escapeHTML(job.employment_type || "");
+      const salary = escapeHTML(job.salary_range || "");
+      const description = escapeHTML(job.description || "");
+      const responsibilities = escapeHTML(job.responsibilities || "");
+      const qualifications = escapeHTML(job.qualifications || "");
+      const jobId = escapeHTML(job.id || "");
+
+      return `
+        <article class="job-card">
+          <div class="eyebrow">Career Opportunity</div>
+          <h3>${title}</h3>
+
+          <div class="job-meta">
+            ${department ? `<span>${department}</span>` : ""}
+            ${location ? `<span>${location}</span>` : ""}
+            ${employment ? `<span>${employment}</span>` : ""}
+            ${salary ? `<span>${salary}</span>` : ""}
+          </div>
+
+          ${description ? `<p>${description}</p>` : ""}
+
+          ${(responsibilities || qualifications) ? `
+            <details>
+              <summary>View role details</summary>
+              ${responsibilities ? `<p><strong>Responsibilities</strong><br>${responsibilities}</p>` : ""}
+              ${qualifications ? `<p><strong>Qualifications</strong><br>${qualifications}</p>` : ""}
+            </details>
+          ` : ""}
+
+          <button
+            type="button"
+            class="goldbtn job-apply"
+            data-job-id="${jobId}"
+            data-job-title="${escapeHTML(job.title || "Opportunity")}"
+          >Apply for this Role</button>
+        </article>
+      `;
+    }).join("");
+
+    jobsContainer.querySelectorAll(".job-apply").forEach(button => {
+      button.addEventListener("click", () => {
+        selectJob(button.dataset.jobTitle || "Opportunity");
+      });
+    });
+  }
+
+  /* SEARCH PUBLISHED JOBS */
+  function searchJobs() {
+    const searchTerm = document
+      .getElementById("jobSearch")
+      .value
+      .trim()
+      .toLowerCase();
+
+    if (!searchTerm) {
+      displayJobs(publishedJobs);
+      return;
+    }
+
+    const filteredJobs = publishedJobs.filter(job => {
+      const searchableText = [
+        job.title,
+        job.department,
+        job.location,
+        job.employment_type,
+        job.salary_range,
+        job.description,
+        job.responsibilities,
+        job.qualifications
+      ].join(" ").toLowerCase();
+
+      return searchableText.includes(searchTerm);
+    });
+
+    displayJobs(filteredJobs);
+  }
+
+  document.getElementById("jobSearchButton").addEventListener("click", searchJobs);
+
+  document.getElementById("jobSearch").addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      searchJobs();
+    }
+  });
+
+  document.getElementById("heroSearchButton").addEventListener("click", () => {
+    const heroTerm = document.getElementById("heroSearch").value;
+    document.getElementById("jobSearch").value = heroTerm;
+    document.getElementById("opportunities").scrollIntoView();
+    searchJobs();
+  });
+
+  document.getElementById("heroSearch").addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      document.getElementById("heroSearchButton").click();
+    }
+  });
+
+  /* SELECT A JOB BEFORE APPLYING */
+  function selectJob(jobTitle) {
+    document.getElementById("selectedJobTitle").value = jobTitle;
+    document.getElementById("selectedJobNotice").textContent =
+      "Selected opportunity: " + jobTitle;
+
+    document.getElementById("apply").scrollIntoView({
+      behavior: "smooth"
+    });
   }
 
   loadTeamProfiles();
+  loadJobs();
 
   /* APPLICATION SUBMISSION */
   document.getElementById("applicationForm").addEventListener("submit", async function(event) {
@@ -544,6 +729,17 @@ footer p{font-size:13px}
     const form = event.target;
     const message = document.getElementById("applicationMessage");
     const button = form.querySelector('button[type="submit"]');
+    const cvFile = document.getElementById("applicationCV").files[0];
+
+    if (!cvFile) {
+      message.textContent = "Please select your CV.";
+      return;
+    }
+
+    if (cvFile.size > 5 * 1024 * 1024) {
+      message.textContent = "Your CV must not exceed 5 MB.";
+      return;
+    }
 
     message.textContent = "Submitting your application...";
     button.disabled = true;
@@ -574,8 +770,13 @@ footer p{font-size:13px}
 
       form.reset();
 
+      document.getElementById("selectedJobNotice").textContent =
+        "Selected opportunity: General application";
+
     } catch (error) {
-      message.textContent = error.message || "Something went wrong. Please try again.";
+      console.error("Application error:", error);
+      message.textContent =
+        error.message || "Something went wrong. Please try again.";
     }
 
     button.disabled = false;
