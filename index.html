@@ -334,7 +334,6 @@ footer p{font-size:13px}
   <div class="eyebrow">Our People</div>
   <h2 class="section-title">Meet the Team Behind Elevorian</h2>
   <p class="lead">Meet the professionals whose experience and expertise contribute to our work.</p>
-
   <div class="teamgrid" id="teamProfiles">
     <p class="lead">Loading our team...</p>
   </div>
@@ -473,112 +472,116 @@ footer p{font-size:13px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-const SUPABASE_URL = "https://wtcpuvbckrjepshfpotm.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_nPDe04fRPaYAXilaf9rmeg_d3cm_IKp";
+(() => {
+  const SUPABASE_URL = "https://wtcpuvbckrjepshfpotm.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_nPDe04fRPaYAXilaf9rmeg_d3cm_IKp";
 
-const supabase = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
-);
+  // Create the Supabase client using a unique variable name.
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
 
-/* PUBLIC TEAM PROFILES */
-async function loadTeamProfiles() {
-  const teamContainer = document.getElementById("teamProfiles");
+  /* PUBLIC TEAM PROFILES */
+  async function loadTeamProfiles() {
+    const teamContainer = document.getElementById("teamProfiles");
 
-  try {
-    const { data, error } = await supabase
-      .from("candidates")
-      .select("id, full_name, current_position, location, bio")
-      .eq("show_on_team", true)
-      .order("created_at", { ascending: false });
+    try {
+      const { data, error } = await supabaseClient
+        .from("candidates")
+        .select("id, full_name, current_position, location, bio, created_at")
+        .eq("show_on_team", true)
+        .order("created_at", { ascending: false });
 
-    if (error) throw error;
+      if (error) throw error;
 
-    if (!data || data.length === 0) {
-      teamContainer.innerHTML =
-        '<p class="lead">Our team profiles will be introduced here soon.</p>';
-      return;
-    }
-
-    teamContainer.innerHTML = data.map(candidate => {
-      const name = escapeTeamText(candidate.full_name || "Team Member");
-      const position = escapeTeamText(candidate.current_position || "");
-      const location = escapeTeamText(candidate.location || "");
-      const bio = escapeTeamText(candidate.bio || "");
-
-      return `
-        <div class="teamcard">
-          <div class="avatar">${name.charAt(0).toUpperCase()}</div>
-          <h3>${name}</h3>
-          ${position ? `<p>${position}</p>` : ""}
-          ${location ? `<p>${location}</p>` : ""}
-          ${bio ? `<p>${bio}</p>` : ""}
-        </div>
-      `;
-    }).join("");
-
-  } catch (error) {
-    console.error("Team loading error:", error);
-    teamContainer.innerHTML =
-      '<p class="lead">Team profiles are temporarily unavailable.</p>';
-  }
-}
-
-function escapeTeamText(value) {
-  return String(value).replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[character]);
-}
-
-loadTeamProfiles();
-
-/* APPLICATION SUBMISSION */
-document.getElementById("applicationForm").addEventListener("submit", async function(event) {
-  event.preventDefault();
-
-  const form = event.target;
-  const message = document.getElementById("applicationMessage");
-  const button = form.querySelector('button[type="submit"]');
-
-  message.textContent = "Submitting your application...";
-  button.disabled = true;
-
-  try {
-    const formData = new FormData(form);
-
-    const response = await fetch(
-      "https://wtcpuvbckrjepshfpotm.supabase.co/functions/v1/submit-application",
-      {
-        method: "POST",
-        headers: {
-          "apikey": "sb_publishable_nPDe04fRPaYAXilaf9rmeg_d3cm_IKp"
-        },
-        body: formData
+      if (!data || data.length === 0) {
+        teamContainer.innerHTML =
+          '<p class="lead">Our team profiles will be introduced here soon.</p>';
+        return;
       }
-    );
 
-    const result = await response.json();
+      teamContainer.innerHTML = data.map(candidate => {
+        const name = escapeTeamText(candidate.full_name || "Team Member");
+        const position = escapeTeamText(candidate.current_position || "");
+        const location = escapeTeamText(candidate.location || "");
+        const bio = escapeTeamText(candidate.bio || "");
 
-    if (!response.ok || !result.success) {
-      throw new Error(result.error || "Application submission failed.");
+        return `
+          <div class="teamcard">
+            <div class="avatar">${name.charAt(0).toUpperCase()}</div>
+            <h3>${name}</h3>
+            ${position ? `<p>${position}</p>` : ""}
+            ${location ? `<p>${location}</p>` : ""}
+            ${bio ? `<p>${bio}</p>` : ""}
+          </div>
+        `;
+      }).join("");
+
+    } catch (error) {
+      console.error("Team loading error:", error);
+      teamContainer.innerHTML =
+        '<p class="lead">Team profiles are temporarily unavailable.</p>';
     }
-
-    message.textContent = result.email_warning
-      ? "Your application was received, but email notifications could not be sent."
-      : "Thank you! Your application has been received successfully.";
-
-    form.reset();
-
-  } catch (error) {
-    message.textContent = error.message || "Something went wrong. Please try again.";
   }
 
-  button.disabled = false;
-});
+  function escapeTeamText(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[character]);
+  }
+
+  loadTeamProfiles();
+
+  /* APPLICATION SUBMISSION */
+  document.getElementById("applicationForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const form = event.target;
+    const message = document.getElementById("applicationMessage");
+    const button = form.querySelector('button[type="submit"]');
+
+    message.textContent = "Submitting your application...";
+    button.disabled = true;
+
+    try {
+      const formData = new FormData(form);
+
+      const response = await fetch(
+        "https://wtcpuvbckrjepshfpotm.supabase.co/functions/v1/submit-application",
+        {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_PUBLISHABLE_KEY
+          },
+          body: formData
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || "Application submission failed.");
+      }
+
+      message.textContent = result.email_warning
+        ? "Your application was received, but email notifications could not be sent."
+        : "Thank you! Your application has been received successfully.";
+
+      form.reset();
+
+    } catch (error) {
+      message.textContent = error.message || "Something went wrong. Please try again.";
+    }
+
+    button.disabled = false;
+  });
+
+})();
 </script>
 
 </body>
