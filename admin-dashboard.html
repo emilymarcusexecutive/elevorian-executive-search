@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin Dashboard | Elevorian Executive Search</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f5f8;color:#17263d;font-family:Arial,sans-serif}
@@ -34,8 +35,7 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #d6dce5;border-ra
 textarea{min-height:90px;resize:vertical}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .form-actions{margin-top:18px;display:flex;gap:10px;align-items:center}
-.notice{margin:14px 0;padding:12px;border-radius:5px;background:#f1f4f8;color:#34445a}
-.list{display:grid;gap:12px;margin-top:18px}
+.list{display:grid;gap:16px;margin-top:18px}
 .item{background:white;padding:17px;border-radius:8px;box-shadow:0 2px 10px #17263d0b}
 .item h3{margin:0 0 8px}
 .item p{margin:6px 0;color:#66758a;font-size:14px;overflow-wrap:anywhere}
@@ -48,6 +48,69 @@ th{background:#e9edf3}
 .table-wrap{overflow-x:auto;margin-top:16px}
 #message{margin:15px 0;color:#9b3a32}
 .empty{color:#68778a;padding:20px;background:white;border-radius:8px}
+
+/* PROFESSIONAL CANDIDATE PROFILE CARDS */
+.candidate-card{
+ background:white;
+ padding:25px;
+ border-radius:10px;
+ box-shadow:0 3px 14px #17263d0b;
+ border:1px solid #e8ebf0;
+}
+.candidate-heading{
+ display:flex;
+ align-items:center;
+ gap:16px;
+ margin-bottom:18px;
+}
+.candidate-initials{
+ width:65px;
+ height:65px;
+ min-width:65px;
+ border-radius:50%;
+ background:#102541;
+ color:#c4a15c;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-family:Georgia,serif;
+ font-size:23px;
+ font-weight:bold;
+}
+.candidate-name{
+ font-family:Georgia,serif;
+ font-size:21px;
+ color:#102541;
+ margin:0 0 6px;
+}
+.candidate-title{
+ color:#b18b43;
+ font-size:14px;
+ font-weight:bold;
+}
+.candidate-location{
+ color:#68778a;
+ font-size:14px;
+ margin-bottom:15px;
+}
+.candidate-bio{
+ color:#455468;
+ font-size:14px;
+ line-height:1.8;
+ white-space:pre-wrap;
+}
+.candidate-details{
+ margin-top:18px;
+ padding-top:15px;
+ border-top:1px solid #eee;
+}
+.candidate-details p{
+ margin:7px 0;
+ color:#66758a;
+ font-size:13px;
+ overflow-wrap:anywhere;
+}
+
 @media(max-width:750px){
  .layout{display:block}
  aside{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:12px}
@@ -59,140 +122,181 @@ th{background:#e9edf3}
 }
 </style>
 </head>
+
 <body>
 
 <header>
-  <h2>ELEVORIAN <span class="gold">EXECUTIVE SEARCH</span></h2>
-  <button class="logout" id="logoutButton">Sign Out</button>
+ <h2>ELEVORIAN <span class="gold">EXECUTIVE SEARCH</span></h2>
+ <button class="logout" id="logoutButton">Sign Out</button>
 </header>
 
 <div class="layout">
+
 <aside>
-  <button class="active" data-section="overview">Dashboard Overview</button>
-  <button data-section="add-role">Add Job Role</button>
-  <button data-section="roles">Manage Job Roles</button>
-  <button data-section="add-candidate">Add Candidate</button>
-  <button data-section="candidates">Manage Candidates</button>
-  <button data-section="applications">Applications</button>
+ <button class="active" data-section="overview">Dashboard Overview</button>
+ <button data-section="add-role">Add Job Role</button>
+ <button data-section="roles">Manage Job Roles</button>
+ <button data-section="add-candidate">Add Candidate</button>
+ <button data-section="candidates">Manage Candidates</button>
+ <button data-section="applications">Applications</button>
 </aside>
 
 <main>
 <div id="message"></div>
 
 <section class="section active" id="overview">
-  <h1>Welcome to Your Dashboard</h1>
-  <p class="muted">Manage your executive search activities from one place.</p>
-  <div class="stats">
-    <div class="stat">Total Candidates<strong id="candidateCount">0</strong></div>
-    <div class="stat">Job Opportunities<strong id="roleCount">0</strong></div>
-    <div class="stat">Applications<strong id="applicationCount">0</strong></div>
-  </div>
-  <div class="panel">
-    <h3>Administration Centre</h3>
-    <p>Use the navigation menu to add candidates, publish job opportunities and review applications.</p>
-  </div>
+ <h1>Welcome to Your Dashboard</h1>
+ <p class="muted">Manage your executive search activities from one place.</p>
+
+ <div class="stats">
+  <div class="stat">Total Candidates<strong id="candidateCount">0</strong></div>
+  <div class="stat">Job Opportunities<strong id="roleCount">0</strong></div>
+  <div class="stat">Applications<strong id="applicationCount">0</strong></div>
+ </div>
+
+ <div class="panel">
+  <h3>Administration Centre</h3>
+  <p>Use the navigation menu to add candidates, publish job opportunities and review applications.</p>
+ </div>
 </section>
 
 <section class="section" id="add-role">
-  <h1>Add a Job Opportunity</h1>
-  <form id="roleForm">
-    <label>Job Title *</label>
-    <input name="title" required placeholder="e.g. Chief Financial Officer">
+ <h1>Add a Job Opportunity</h1>
 
-    <div class="grid">
-      <div><label>Department</label><input name="department"></div>
-      <div><label>Location</label><input name="location" placeholder="City, Country or Remote"></div>
-    </div>
+ <form id="roleForm">
+  <label>Job Title *</label>
+  <input name="title" required placeholder="e.g. Chief Financial Officer">
 
-    <label>Employment Type</label>
-    <select name="employment_type">
-      <option value="Full-time">Full-time</option>
-      <option value="Part-time">Part-time</option>
-      <option value="Contract">Contract</option>
-      <option value="Temporary">Temporary</option>
-      <option value="Remote">Remote</option>
-    </select>
+  <div class="grid">
+   <div><label>Department</label><input name="department"></div>
+   <div><label>Location</label><input name="location" placeholder="City, Country or Remote"></div>
+  </div>
 
-    <label>Salary Range</label>
-    <input name="salary_range" placeholder="e.g. $150,000 - $200,000">
+  <label>Employment Type</label>
+  <select name="employment_type">
+   <option value="Full-time">Full-time</option>
+   <option value="Part-time">Part-time</option>
+   <option value="Contract">Contract</option>
+   <option value="Temporary">Temporary</option>
+   <option value="Remote">Remote</option>
+  </select>
 
-    <label>Job Description *</label>
-    <textarea name="description" required></textarea>
+  <label>Salary Range</label>
+  <input name="salary_range" placeholder="e.g. $150,000 - $200,000">
 
-    <label>Responsibilities</label>
-    <textarea name="responsibilities"></textarea>
+  <label>Job Description *</label>
+  <textarea name="description" required></textarea>
 
-    <label>Qualifications</label>
-    <textarea name="qualifications"></textarea>
+  <label>Responsibilities</label>
+  <textarea name="responsibilities"></textarea>
 
-    <label>Publication Status</label>
-    <select name="status">
-      <option value="draft">Draft</option>
-      <option value="published">Published</option>
-      <option value="closed">Closed</option>
-    </select>
+  <label>Qualifications</label>
+  <textarea name="qualifications"></textarea>
 
-    <div class="form-actions"><button type="submit">Save Job Role</button></div>
-  </form>
+  <label>Publication Status</label>
+  <select name="status">
+   <option value="draft">Draft</option>
+   <option value="published">Published</option>
+   <option value="closed">Closed</option>
+  </select>
+
+  <div class="form-actions">
+   <button type="submit">Save Job Role</button>
+  </div>
+ </form>
 </section>
 
 <section class="section" id="roles">
-  <h1>Manage Job Opportunities</h1>
-  <p class="muted">View, edit, publish or remove your job opportunities.</p>
-  <div id="roleList" class="list">Loading job roles...</div>
+ <h1>Manage Job Opportunities</h1>
+ <p class="muted">View, edit, publish or remove your job opportunities.</p>
+ <div id="roleList" class="list">Loading job roles...</div>
 </section>
 
 <section class="section" id="add-candidate">
-  <h1>Add a Candidate</h1>
-  <form id="candidateForm">
-    <label>Full Name *</label>
-    <input name="full_name" required>
+ <h1>Add a Candidate</h1>
 
-    <div class="grid">
-      <div><label>Email *</label><input name="email" type="email" required></div>
-      <div><label>Phone</label><input name="phone"></div>
-    </div>
+ <form id="candidateForm">
 
-    <label>Location</label>
-    <input name="location">
+  <label>Full Name *</label>
+  <input name="full_name" required placeholder="e.g. Emmanuel Okafor">
 
-    <label>Current Position</label>
-    <input name="current_position">
+  <div class="grid">
+   <div>
+    <label>Email *</label>
+    <input name="email" type="email" required>
+   </div>
+   <div>
+    <label>Phone</label>
+    <input name="phone">
+   </div>
+  </div>
 
-    <div class="grid">
-      <div><label>Industry</label><input name="industry"></div>
-      <div><label>Years of Experience</label><input name="experience_years" type="number" min="0"></div>
-    </div>
+  <label>Professional Title / Current Position</label>
+  <input name="current_position" placeholder="e.g. CEO | Chief Career Advisor">
 
-    <label>LinkedIn URL</label>
-    <input name="linkedin_url" type="url" placeholder="https://www.linkedin.com/in/...">
+  <label>Location</label>
+  <input name="location" placeholder="e.g. Los Angeles">
 
-    <label>Upload CV (PDF or DOC/DOCX)</label>
-    <input name="cv" type="file" accept=".pdf,.doc,.docx">
+  <label>Professional Biography</label>
+  <textarea name="bio" rows="7"
+   placeholder="Write the candidate's professional biography..."></textarea>
 
-    <label>Private Notes</label>
-    <textarea name="notes"></textarea>
+  <div class="grid">
+   <div>
+    <label>Industry</label>
+    <input name="industry">
+   </div>
+   <div>
+    <label>Years of Experience</label>
+    <input name="experience_years" type="number" min="0">
+   </div>
+  </div>
 
-    <div class="form-actions"><button type="submit">Save Candidate</button></div>
-  </form>
+  <label>LinkedIn URL</label>
+  <input name="linkedin_url" type="url" placeholder="https://www.linkedin.com/in/...">
+
+  <label>Upload CV (PDF or DOC/DOCX)</label>
+  <input name="cv" type="file" accept=".pdf,.doc,.docx">
+
+  <label>Private Notes (Admin Only)</label>
+  <textarea name="notes"></textarea>
+
+  <div class="form-actions">
+   <button type="submit">Save Candidate</button>
+  </div>
+
+ </form>
 </section>
 
 <section class="section" id="candidates">
-  <h1>Manage Candidates</h1>
-  <p class="muted">Candidate information is intended for authorised administration only.</p>
-  <div id="candidateList" class="list">Loading candidates...</div>
+ <h1>Manage Candidates</h1>
+ <p class="muted">Professional candidate profiles and private administration records.</p>
+ <div id="candidateList" class="list">Loading candidates...</div>
 </section>
 
 <section class="section" id="applications">
-  <h1>Candidate Applications</h1>
-  <p class="muted">Review applications submitted through your website.</p>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Candidate</th><th>Email</th><th>Job ID</th><th>Status</th><th>Date</th><th>CV</th></tr></thead>
-      <tbody id="applicationList"><tr><td colspan="6">Loading applications...</td></tr></tbody>
-    </table>
-  </div>
+ <h1>Candidate Applications</h1>
+ <p class="muted">Review applications submitted through your website.</p>
+
+ <div class="table-wrap">
+  <table>
+   <thead>
+    <tr>
+     <th>Candidate</th>
+     <th>Email</th>
+     <th>Job ID</th>
+     <th>Status</th>
+     <th>Date</th>
+     <th>CV</th>
+    </tr>
+   </thead>
+   <tbody id="applicationList">
+    <tr><td colspan="6">Loading applications...</td></tr>
+   </tbody>
+  </table>
+ </div>
 </section>
+
 </main>
 </div>
 
@@ -200,278 +304,419 @@ th{background:#e9edf3}
 const SUPABASE_URL = "https://wtcpuvbckrjepshfpotm.supabase.co";
 const SUPABASE_KEY = "sb_publishable_nPDe04fRPaYAXilaf9rmeg_d3cm_IKp";
 const ADMIN_EMAIL = "solomonemmanuel.careercoach@gmail.com";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const message = document.getElementById("message");
 
-function showMessage(text, error=false) {
-  message.textContent = text;
-  message.style.color = error ? "#a83d3d" : "#28734a";
+function showMessage(text,error=false){
+ message.textContent=text;
+ message.style.color=error?"#a83d3d":"#28734a";
 }
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
 
-async function checkAdmin() {
-  const {data, error} = await db.auth.getSession();
-  const user = data?.session?.user;
+async function checkAdmin(){
+ const {data,error}=await db.auth.getSession();
+ const user=data?.session?.user;
 
-  if (error || !user || user.email?.toLowerCase() !== ADMIN_EMAIL) {
-    await db.auth.signOut();
-    window.location.href = "admin.html";
-    return false;
-  }
-  return true;
-}
-
-document.getElementById("logoutButton").addEventListener("click", async () => {
+ if(error||!user||user.email?.toLowerCase()!==ADMIN_EMAIL){
   await db.auth.signOut();
-  window.location.href = "admin.html";
+  window.location.href="admin.html";
+  return false;
+ }
+ return true;
+}
+
+document.getElementById("logoutButton").addEventListener("click",async()=>{
+ await db.auth.signOut();
+ window.location.href="admin.html";
 });
 
-document.querySelectorAll("aside button[data-section]").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll("aside button").forEach(b => b.classList.remove("active"));
-    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-    button.classList.add("active");
-    document.getElementById(button.dataset.section).classList.add("active");
-    showMessage("");
-    if (button.dataset.section === "roles") loadRoles();
-    if (button.dataset.section === "candidates") loadCandidates();
-    if (button.dataset.section === "applications") loadApplications();
-  });
+document.querySelectorAll("aside button[data-section]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll("aside button").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+
+  button.classList.add("active");
+  document.getElementById(button.dataset.section).classList.add("active");
+  showMessage("");
+
+  if(button.dataset.section==="roles")loadRoles();
+  if(button.dataset.section==="candidates")loadCandidates();
+  if(button.dataset.section==="applications")loadApplications();
+ });
 });
 
-async function refreshCounts() {
-  const tables = ["candidates","job_opportunities","applications"];
-  const ids = ["candidateCount","roleCount","applicationCount"];
+async function refreshCounts(){
+ const tables=["candidates","job_opportunities","applications"];
+ const ids=["candidateCount","roleCount","applicationCount"];
 
-  for (let i=0;i<tables.length;i++) {
-    const {count,error} = await db.from(tables[i]).select("id",{count:"exact",head:true});
-    document.getElementById(ids[i]).textContent = error ? "—" : count;
-  }
+ for(let i=0;i<tables.length;i++){
+  const {count,error}=await db.from(tables[i]).select("id",{count:"exact",head:true});
+  document.getElementById(ids[i]).textContent=error?"—":count;
+ }
 }
 
-document.getElementById("roleForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const f = new FormData(form);
+/* ADD JOB ROLE */
 
-  const record = {
-    title:f.get("title").trim(),
-    department:f.get("department"),
-    location:f.get("location"),
-    employment_type:f.get("employment_type"),
-    salary_range:f.get("salary_range"),
-    description:f.get("description"),
-    responsibilities:f.get("responsibilities"),
-    qualifications:f.get("qualifications"),
-    status:f.get("status")
-  };
+document.getElementById("roleForm").addEventListener("submit",async event=>{
+ event.preventDefault();
 
-  const {error} = await db.from("job_opportunities").insert(record);
-  if (error) return showMessage("Could not save job role: " + error.message,true);
+ const form=event.currentTarget;
+ const f=new FormData(form);
 
-  form.reset();
-  showMessage("Job opportunity saved successfully.");
-  refreshCounts();
+ const record={
+  title:f.get("title").trim(),
+  department:f.get("department"),
+  location:f.get("location"),
+  employment_type:f.get("employment_type"),
+  salary_range:f.get("salary_range"),
+  description:f.get("description"),
+  responsibilities:f.get("responsibilities"),
+  qualifications:f.get("qualifications"),
+  status:f.get("status")
+ };
+
+ const {error}=await db.from("job_opportunities").insert(record);
+
+ if(error)return showMessage("Could not save job role: "+error.message,true);
+
+ form.reset();
+ showMessage("Job opportunity saved successfully.");
+ refreshCounts();
 });
 
-document.getElementById("candidateForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const f = new FormData(form);
-  const file = f.get("cv");
-  let cvPath = null;
+/* ADD CANDIDATE */
 
-  if (file && file.size > 0) {
-    const allowed = [".pdf",".doc",".docx"];
-    const ext = "." + file.name.split(".").pop().toLowerCase();
-    if (!allowed.includes(ext)) return showMessage("Please upload a PDF, DOC or DOCX CV.",true);
-    if (file.size > 10 * 1024 * 1024) return showMessage("CV must be 10 MB or smaller.",true);
+document.getElementById("candidateForm").addEventListener("submit",async event=>{
+ event.preventDefault();
 
-    const safeName = crypto.randomUUID() + ext;
-    const {error:uploadError} = await db.storage.from("candidate-cvs").upload(safeName,file);
-    if (uploadError) return showMessage("CV upload failed: " + uploadError.message,true);
-    cvPath = safeName;
-  }
+ const form=event.currentTarget;
+ const f=new FormData(form);
+ const file=f.get("cv");
+ let cvPath=null;
 
-  const record = {
-    full_name:f.get("full_name").trim(),
-    email:f.get("email").trim(),
-    phone:f.get("phone"),
-    location:f.get("location"),
-    current_position:f.get("current_position"),
-    industry:f.get("industry"),
-    experience_years:f.get("experience_years") ? Number(f.get("experience_years")) : null,
-    linkedin_url:f.get("linkedin_url"),
-    cv_path:cvPath,
-    notes:f.get("notes")
-  };
+ if(file&&file.size>0){
+  const allowed=[".pdf",".doc",".docx"];
+  const ext="."+file.name.split(".").pop().toLowerCase();
 
-  const {error} = await db.from("candidates").insert(record);
-  if (error) return showMessage("Could not save candidate: " + error.message,true);
+  if(!allowed.includes(ext))
+   return showMessage("Please upload a PDF, DOC or DOCX CV.",true);
 
-  form.reset();
-  showMessage("Candidate saved successfully.");
-  refreshCounts();
+  if(file.size>10*1024*1024)
+   return showMessage("CV must be 10 MB or smaller.",true);
+
+  const safeName=crypto.randomUUID()+ext;
+
+  const {error:uploadError}=await db.storage
+   .from("candidate-cvs").upload(safeName,file);
+
+  if(uploadError)
+   return showMessage("CV upload failed: "+uploadError.message,true);
+
+  cvPath=safeName;
+ }
+
+ const record={
+  full_name:f.get("full_name").trim(),
+  email:f.get("email").trim(),
+  phone:f.get("phone"),
+  location:f.get("location"),
+  current_position:f.get("current_position"),
+  bio:f.get("bio"),
+  industry:f.get("industry"),
+  experience_years:f.get("experience_years")?Number(f.get("experience_years")):null,
+  linkedin_url:f.get("linkedin_url"),
+  cv_path:cvPath,
+  notes:f.get("notes")
+ };
+
+ const {error}=await db.from("candidates").insert(record);
+
+ if(error)
+  return showMessage("Could not save candidate: "+error.message,true);
+
+ form.reset();
+ showMessage("Candidate profile saved successfully.");
+ refreshCounts();
 });
 
-async function loadRoles() {
-  const target = document.getElementById("roleList");
-  target.textContent = "Loading...";
-  const {data,error} = await db.from("job_opportunities")
-    .select("*").order("created_at",{ascending:false});
+/* MANAGE JOB ROLES */
 
-  if (error) {target.textContent="Could not load roles: "+error.message;return;}
-  if (!data.length) {target.innerHTML='<div class="empty">No job roles have been added yet.</div>';return;}
+async function loadRoles(){
+ const target=document.getElementById("roleList");
+ target.textContent="Loading...";
 
-  target.innerHTML = data.map(role => `
-    <div class="item">
-      <h3>${escapeHTML(role.title)}</h3>
-      <p>${escapeHTML(role.department)} · ${escapeHTML(role.location)}</p>
-      <p>Employment: ${escapeHTML(role.employment_type)} · Salary: ${escapeHTML(role.salary_range)}</p>
-      <p>Status: <strong>${escapeHTML(role.status)}</strong></p>
-      <button class="secondary" onclick="editRole('${role.id}')">Edit</button>
-      <button class="danger" onclick="deleteRole('${role.id}')">Delete</button>
-    </div>`).join("");
+ const {data,error}=await db.from("job_opportunities")
+  .select("*").order("created_at",{ascending:false});
+
+ if(error){target.textContent="Could not load roles: "+error.message;return;}
+
+ if(!data.length){
+  target.innerHTML='<div class="empty">No job roles have been added yet.</div>';
+  return;
+ }
+
+ target.innerHTML=data.map(role=>`
+  <div class="item">
+   <h3>${escapeHTML(role.title)}</h3>
+   <p>${escapeHTML(role.department)} · ${escapeHTML(role.location)}</p>
+   <p>Employment: ${escapeHTML(role.employment_type)} · Salary: ${escapeHTML(role.salary_range)}</p>
+   <p>Status: <strong>${escapeHTML(role.status)}</strong></p>
+   <button class="secondary" onclick="editRole('${role.id}')">Edit</button>
+   <button class="danger" onclick="deleteRole('${role.id}')">Delete</button>
+  </div>
+ `).join("");
 }
 
-async function editRole(id) {
-  const {data:role,error} = await db.from("job_opportunities").select("*").eq("id",id).single();
-  if (error) return showMessage(error.message,true);
+async function editRole(id){
+ const {data:role,error}=await db.from("job_opportunities").select("*").eq("id",id).single();
+ if(error)return showMessage(error.message,true);
 
-  const title = prompt("Job title:",role.title);
-  if (title === null) return;
-  const status = prompt("Status: draft, published or closed",role.status);
-  if (status === null) return;
-  if (!["draft","published","closed"].includes(status.toLowerCase())) return showMessage("Use draft, published or closed.",true);
+ const title=prompt("Job title:",role.title);
+ if(title===null)return;
 
-  const {error:updateError} = await db.from("job_opportunities").update({
-    title:title.trim(),status:status.toLowerCase()
-  }).eq("id",id);
-  if (updateError) return showMessage(updateError.message,true);
-  showMessage("Job role updated.");
-  loadRoles();
-  refreshCounts();
+ const status=prompt("Status: draft, published or closed",role.status);
+ if(status===null)return;
+
+ if(!["draft","published","closed"].includes(status.toLowerCase()))
+  return showMessage("Use draft, published or closed.",true);
+
+ const {error:updateError}=await db.from("job_opportunities")
+  .update({title:title.trim(),status:status.toLowerCase()}).eq("id",id);
+
+ if(updateError)return showMessage(updateError.message,true);
+
+ showMessage("Job role updated.");
+ loadRoles();
+ refreshCounts();
 }
 
-async function deleteRole(id) {
-  if (!confirm("Delete this job role? Related applications may refer to it.")) return;
-  const {error} = await db.from("job_opportunities").delete().eq("id",id);
-  if (error) return showMessage("Could not delete role: "+error.message,true);
-  showMessage("Job role deleted.");
-  loadRoles();
-  refreshCounts();
+async function deleteRole(id){
+ if(!confirm("Delete this job role? Related applications may refer to it."))return;
+
+ const {error}=await db.from("job_opportunities").delete().eq("id",id);
+
+ if(error)return showMessage("Could not delete role: "+error.message,true);
+
+ showMessage("Job role deleted.");
+ loadRoles();
+ refreshCounts();
 }
 
-async function loadCandidates() {
-  const target = document.getElementById("candidateList");
-  target.textContent = "Loading...";
-  const {data,error} = await db.from("candidates")
-    .select("*").order("created_at",{ascending:false});
+/* PROFESSIONAL CANDIDATE PROFILES */
 
-  if (error) {target.textContent="Could not load candidates: "+error.message;return;}
-  if (!data.length) {target.innerHTML='<div class="empty">No candidates have been added yet.</div>';return;}
+async function loadCandidates(){
+ const target=document.getElementById("candidateList");
+ target.textContent="Loading candidates...";
 
-  target.innerHTML = data.map(candidate => `
-    <div class="item">
-      <h3>${escapeHTML(candidate.full_name)}</h3>
-      <p>${escapeHTML(candidate.email)} · ${escapeHTML(candidate.phone)}</p>
-      <p>${escapeHTML(candidate.current_position)} · ${escapeHTML(candidate.industry)}</p>
-      <p>${escapeHTML(candidate.location)} · ${escapeHTML(candidate.experience_years)} years experience</p>
-      <p>LinkedIn: ${escapeHTML(candidate.linkedin_url)}</p>
-      <p>Private notes: ${escapeHTML(candidate.notes)}</p>
-      ${candidate.cv_path ? `<button class="secondary" onclick="openCV('${candidate.id}')">View CV</button>` : ""}
-      <button class="secondary" onclick="editCandidate('${candidate.id}')">Edit</button>
-      <button class="danger" onclick="deleteCandidate('${candidate.id}')">Delete</button>
-    </div>`).join("");
+ const {data,error}=await db.from("candidates")
+  .select("*").order("created_at",{ascending:false});
+
+ if(error){
+  target.textContent="Could not load candidates: "+error.message;
+  return;
+ }
+
+ if(!data.length){
+  target.innerHTML='<div class="empty">No candidates have been added yet.</div>';
+  return;
+ }
+
+ target.innerHTML=data.map(candidate=>{
+  const names=(candidate.full_name||"").trim().split(/\s+/).filter(Boolean);
+
+  const initials=names.length>1
+   ?names[0][0]+names[names.length-1][0]
+   :(names[0]||"?").slice(0,2);
+
+  return `
+   <div class="candidate-card">
+
+    <div class="candidate-heading">
+     <div class="candidate-initials">
+      ${escapeHTML(initials.toUpperCase())}
+     </div>
+
+     <div>
+      <h3 class="candidate-name">
+       ${escapeHTML(candidate.full_name)}
+      </h3>
+
+      <div class="candidate-title">
+       ${escapeHTML(candidate.current_position||"Professional")}
+      </div>
+     </div>
+    </div>
+
+    <div class="candidate-location">
+     ${escapeHTML(candidate.location||"Location not provided")}
+    </div>
+
+    <div class="candidate-bio">
+     ${escapeHTML(candidate.bio||"No professional biography added yet.")}
+    </div>
+
+    <div class="candidate-details">
+     <p><strong>Email:</strong> ${escapeHTML(candidate.email)}</p>
+     <p><strong>Phone:</strong> ${escapeHTML(candidate.phone)}</p>
+     <p><strong>Industry:</strong> ${escapeHTML(candidate.industry)}</p>
+     <p><strong>Experience:</strong> ${escapeHTML(candidate.experience_years)} years</p>
+     <p><strong>LinkedIn:</strong> ${escapeHTML(candidate.linkedin_url)}</p>
+     <p><strong>Private notes:</strong> ${escapeHTML(candidate.notes)}</p>
+
+     ${candidate.cv_path
+      ?`<button class="secondary" onclick="openCV('${candidate.id}')">View CV</button>`
+      :""}
+
+     <button class="secondary" onclick="editCandidate('${candidate.id}')">Edit Profile</button>
+     <button class="danger" onclick="deleteCandidate('${candidate.id}')">Delete</button>
+    </div>
+
+   </div>
+  `;
+ }).join("");
 }
 
-async function openCV(id) {
-  const {data:candidate,error} = await db.from("candidates").select("cv_path").eq("id",id).single();
-  if (error || !candidate.cv_path) return showMessage("CV record not found.",true);
-  const {data,error:linkError} = await db.storage.from("candidate-cvs").createSignedUrl(candidate.cv_path,60);
-  if (linkError) return showMessage("Could not open CV: "+linkError.message,true);
-  window.open(data.signedUrl,"_blank","noopener");
+/* PRIVATE CV ACCESS */
+
+async function openCV(id){
+ const {data:candidate,error}=await db.from("candidates")
+  .select("cv_path").eq("id",id).single();
+
+ if(error||!candidate.cv_path)
+  return showMessage("CV record not found.",true);
+
+ const {data,error:linkError}=await db.storage
+  .from("candidate-cvs").createSignedUrl(candidate.cv_path,60);
+
+ if(linkError)return showMessage("Could not open CV: "+linkError.message,true);
+
+ window.open(data.signedUrl,"_blank","noopener");
 }
 
-async function editCandidate(id) {
-  const {data:candidate,error} = await db.from("candidates").select("*").eq("id",id).single();
-  if (error) return showMessage(error.message,true);
+/* EDIT CANDIDATE */
 
-  const name = prompt("Candidate full name:",candidate.full_name);
-  if (name === null) return;
-  const email = prompt("Candidate email:",candidate.email);
-  if (email === null) return;
-  const position = prompt("Current position:",candidate.current_position || "");
-  if (position === null) return;
+async function editCandidate(id){
+ const {data:candidate,error}=await db.from("candidates")
+  .select("*").eq("id",id).single();
 
-  const {error:updateError} = await db.from("candidates").update({
-    full_name:name.trim(),email:email.trim(),current_position:position
-  }).eq("id",id);
+ if(error)return showMessage(error.message,true);
 
-  if (updateError) return showMessage(updateError.message,true);
-  showMessage("Candidate updated.");
-  loadCandidates();
+ const name=prompt("Candidate full name:",candidate.full_name);
+ if(name===null)return;
+
+ const email=prompt("Candidate email:",candidate.email);
+ if(email===null)return;
+
+ const position=prompt("Professional title:",candidate.current_position||"");
+ if(position===null)return;
+
+ const location=prompt("Candidate location:",candidate.location||"");
+ if(location===null)return;
+
+ const bio=prompt("Professional biography:",candidate.bio||"");
+ if(bio===null)return;
+
+ const {error:updateError}=await db.from("candidates").update({
+  full_name:name.trim(),
+  email:email.trim(),
+  current_position:position,
+  location:location,
+  bio:bio
+ }).eq("id",id);
+
+ if(updateError)return showMessage(updateError.message,true);
+
+ showMessage("Candidate profile updated.");
+ loadCandidates();
 }
 
-async function deleteCandidate(id) {
-  if (!confirm("Delete this candidate record? This does not automatically delete their CV file.")) return;
-  const {error} = await db.from("candidates").delete().eq("id",id);
-  if (error) return showMessage("Could not delete candidate: "+error.message,true);
-  showMessage("Candidate record deleted.");
-  loadCandidates();
-  refreshCounts();
+/* DELETE CANDIDATE */
+
+async function deleteCandidate(id){
+ if(!confirm("Delete this candidate record? This does not automatically delete their CV file."))return;
+
+ const {error}=await db.from("candidates").delete().eq("id",id);
+
+ if(error)return showMessage("Could not delete candidate: "+error.message,true);
+
+ showMessage("Candidate record deleted.");
+ loadCandidates();
+ refreshCounts();
 }
 
-async function loadApplications() {
-  const target = document.getElementById("applicationList");
-  target.innerHTML = "<tr><td colspan='6'>Loading...</td></tr>";
+/* APPLICATIONS */
 
-  const {data,error} = await db.from("applications")
-    .select("*").order("created_at",{ascending:false});
+async function loadApplications(){
+ const target=document.getElementById("applicationList");
+ target.innerHTML="<tr><td colspan='6'>Loading...</td></tr>";
 
-  if (error) {target.innerHTML=`<tr><td colspan="6">Could not load applications: ${escapeHTML(error.message)}</td></tr>`;return;}
-  if (!data.length) {target.innerHTML="<tr><td colspan='6'>No applications received yet.</td></tr>";return;}
+ const {data,error}=await db.from("applications")
+  .select("*").order("created_at",{ascending:false});
 
-  target.innerHTML = data.map(app => `
-    <tr>
-      <td>${escapeHTML(app.full_name)}</td>
-      <td>${escapeHTML(app.email)}</td>
-      <td>${escapeHTML(app.job_id)}</td>
-      <td>
-        <select onchange="updateApplicationStatus('${app.id}',this.value)">
-          ${["new","reviewing","shortlisted","rejected"].map(s=>`<option value="${s}" ${app.status===s?"selected":""}>${s}</option>`).join("")}
-        </select>
-      </td>
-      <td>${escapeHTML(app.created_at ? new Date(app.created_at).toLocaleDateString() : "")}</td>
-      <td>${app.cv_path ? `<button onclick="openApplicationCV('${app.id}')">View CV</button>` : "—"}</td>
-    </tr>`).join("");
+ if(error){
+  target.innerHTML=`<tr><td colspan="6">Could not load applications: ${escapeHTML(error.message)}</td></tr>`;
+  return;
+ }
+
+ if(!data.length){
+  target.innerHTML="<tr><td colspan='6'>No applications received yet.</td></tr>";
+  return;
+ }
+
+ target.innerHTML=data.map(app=>`
+  <tr>
+   <td>${escapeHTML(app.full_name)}</td>
+   <td>${escapeHTML(app.email)}</td>
+   <td>${escapeHTML(app.job_id)}</td>
+   <td>
+    <select onchange="updateApplicationStatus('${app.id}',this.value)">
+     ${["new","reviewing","shortlisted","rejected"].map(s=>
+      `<option value="${s}" ${app.status===s?"selected":""}>${s}</option>`
+     ).join("")}
+    </select>
+   </td>
+   <td>${escapeHTML(app.created_at?new Date(app.created_at).toLocaleDateString():"")}</td>
+   <td>${app.cv_path?`<button onclick="openApplicationCV('${app.id}')">View CV</button>`:"—"}</td>
+  </tr>
+ `).join("");
 }
 
-async function updateApplicationStatus(id,status) {
-  const {error} = await db.from("applications").update({status}).eq("id",id);
-  if (error) return showMessage("Could not update application: "+error.message,true);
-  showMessage("Application status updated.");
+async function updateApplicationStatus(id,status){
+ const {error}=await db.from("applications").update({status}).eq("id",id);
+
+ if(error)return showMessage("Could not update application: "+error.message,true);
+
+ showMessage("Application status updated.");
 }
 
-async function openApplicationCV(id) {
-  const {data:app,error} = await db.from("applications").select("cv_path").eq("id",id).single();
-  if (error || !app.cv_path) return showMessage("CV record not found.",true);
-  const {data,error:linkError} = await db.storage.from("candidate-cvs").createSignedUrl(app.cv_path,60);
-  if (linkError) return showMessage("Could not open application CV: "+linkError.message,true);
-  window.open(data.signedUrl,"_blank","noopener");
+async function openApplicationCV(id){
+ const {data:app,error}=await db.from("applications")
+  .select("cv_path").eq("id",id).single();
+
+ if(error||!app.cv_path)return showMessage("CV record not found.",true);
+
+ const {data,error:linkError}=await db.storage
+  .from("candidate-cvs").createSignedUrl(app.cv_path,60);
+
+ if(linkError)return showMessage("Could not open application CV: "+linkError.message,true);
+
+ window.open(data.signedUrl,"_blank","noopener");
 }
+
+/* START DASHBOARD */
 
 (async function startDashboard(){
-  const authorised = await checkAdmin();
-  if (!authorised) return;
-  await refreshCounts();
+ const authorised=await checkAdmin();
+ if(!authorised)return;
+ await refreshCounts();
 })();
 </script>
+
 </body>
 </html>
