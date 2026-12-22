@@ -75,7 +75,6 @@ th{background:#e9edf3}
 .candidate-location{color:#68778a;font-size:14px;margin-bottom:15px}
 .candidate-bio{color:#455468;font-size:14px;line-height:1.8;white-space:pre-wrap}
 .candidate-details{margin-top:18px;padding-top:15px;border-top:1px solid #eee}
-.candidate-details p{margin:7px 0;color:#66758a;font-size:13px;overflow-wrap:anywhere}
 
 @media(max-width:750px){
  .layout{display:block}
@@ -454,7 +453,7 @@ async function loadCandidates(){
    ?names[0][0]+names[names.length-1][0]
    :(names[0]||"?").slice(0,2);
 
-  const published= candidate.show_on_team===true;
+  const published=candidate.show_on_team===true;
 
   return `
    <div class="candidate-card">
@@ -473,18 +472,14 @@ async function loadCandidates(){
     <div class="candidate-bio">${escapeHTML(candidate.bio||"No professional biography added yet.")}</div>
 
     <div class="candidate-details">
-     <p><strong>Email:</strong> ${escapeHTML(candidate.email)}</p>
-     <p><strong>Phone:</strong> ${escapeHTML(candidate.phone)}</p>
-     <p><strong>Industry:</strong> ${escapeHTML(candidate.industry)}</p>
-     <p><strong>Experience:</strong> ${escapeHTML(candidate.experience_years)} years</p>
-     <p><strong>LinkedIn:</strong> ${escapeHTML(candidate.linkedin_url)}</p>
-     <p><strong>Private notes:</strong> ${escapeHTML(candidate.notes)}</p>
-
-     ${candidate.cv_path?`<button class="secondary" onclick="openCV('${candidate.id}')">View CV</button>`:""}
+     ${candidate.cv_path
+      ? `<button class="secondary" onclick="openCV('${candidate.id}')">View CV</button>`
+      : ""}
 
      <button class="secondary" onclick="editCandidate('${candidate.id}')">Edit Profile</button>
 
-     <button class="${published?"unpublish":"publish"}" onclick="toggleTeamPublication('${candidate.id}',${published})">
+     <button class="${published?"unpublish":"publish"}"
+      onclick="toggleTeamPublication('${candidate.id}',${published})">
       ${published?"Remove from Team":"Publish to Team"}
      </button>
 
@@ -555,7 +550,7 @@ async function editCandidate(id){
   bio:bio
  }).eq("id",id);
 
- if(updateError)return showMessage(updateError.message,true);
+ if(updateError)return showMessage(error.message,true);
  showMessage("Candidate profile updated.");
  loadCandidates();
 }
