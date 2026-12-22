@@ -350,6 +350,26 @@ footer p{font-size:13px}
     <p>New opportunities will be displayed in this section when published.</p>
     <br><a class="goldbtn" href="#contact">Register Your Interest</a>
   </div>
+  <div class="application-form" id="apply">
+  <h2 class="section-title">Apply for an Opportunity</h2>
+  <p class="lead">Submit your details and CV for consideration by our team.</p>
+
+  <form id="applicationForm" enctype="multipart/form-data">
+    <input type="text" name="full_name" placeholder="Full Name" required>
+    <input type="email" name="email" placeholder="Email Address" required>
+    <input type="tel" name="phone" placeholder="Phone Number">
+
+    <label for="applicationCV">Upload Your CV (PDF, DOC or DOCX — max 5 MB)</label>
+    <input type="file" id="applicationCV" name="cv"
+      accept=".pdf,.doc,.docx" required>
+
+    <textarea name="cover_letter" placeholder="Cover Letter (optional)"
+      rows="5"></textarea>
+
+    <button type="submit" class="goldbtn">Submit Application</button>
+    <p id="applicationMessage"></p>
+  </form>
+</div>
 </div>
 </section>
 
@@ -440,6 +460,50 @@ footer p{font-size:13px}
     SUPABASE_URL,
     SUPABASE_PUBLISHABLE_KEY
   );
+</script>
+  <script>
+document.getElementById("applicationForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const form = event.target;
+  const message = document.getElementById("applicationMessage");
+  const button = form.querySelector('button[type="submit"]');
+
+  message.textContent = "Submitting your application...";
+  button.disabled = true;
+
+  try {
+    const formData = new FormData(form);
+
+    const response = await fetch(
+      "https://wtcpuvbckrjepshfpotm.supabase.co/functions/v1/submit-application",
+      {
+        method: "POST",
+        headers: {
+          "apikey": "sb_publishable_nPDe04fRPaYAXilaf9rmeg_d3cm_IKp"
+        },
+        body: formData
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Application submission failed.");
+    }
+
+    message.textContent = result.email_warning
+      ? "Your application was received, but email notifications could not be sent."
+      : "Thank you! Your application has been received successfully.";
+
+    form.reset();
+
+  } catch (error) {
+    message.textContent = error.message || "Something went wrong. Please try again.";
+  }
+
+  button.disabled = false;
+});
 </script>
 
 </body>
