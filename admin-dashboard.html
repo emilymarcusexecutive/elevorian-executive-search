@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -57,6 +56,14 @@ th{background:#e9edf3}
 .publish-status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:bold;margin-top:10px}
 .status-published{background:#e4f3e9;color:#28734a}
 .status-private{background:#edf0f4;color:#59697c}
+.role-card{background:#fff;padding:22px;border:1px solid #e1e6ed;border-radius:8px;box-shadow:0 2px 10px #17263d0b}
+.role-card h3{margin:0 0 8px;font-family:Georgia,serif;font-size:20px}
+.role-card p{margin:6px 0;color:#66758a;font-size:14px;overflow-wrap:anywhere}
+.role-card .deadline{color:#9a783c;font-size:13px;font-weight:bold}
+.role-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.role-actions button,.role-actions a{display:inline-flex;align-items:center;justify-content:center;margin:0;padding:9px 13px;border:0;border-radius:5px;text-decoration:none;font:bold 12px Arial,sans-serif;cursor:pointer}
+.role-link,.copy-link{background:#f0f3f7;color:#203650}
+.extend-deadline{background:#314b69;color:#fff}
 
 /* CANDIDATE PROFILE CARDS */
 .candidate-card{
@@ -141,6 +148,9 @@ th{background:#e9edf3}
   </select>
   <label>Salary Range</label>
   <input name="salary_range" placeholder="e.g. $150,000 - $200,000">
+  <label>Application Deadline</label>
+  <input name="application_deadline" type="date">
+  <p class="muted" style="font-size:12px;margin:6px 0 0">Leave blank to display “Open until filled”.</p>
   <label>Job Description *</label>
   <textarea name="description" required></textarea>
   <label>Responsibilities</label>
@@ -235,7 +245,7 @@ th{background:#e9edf3}
 
 <script>
 const SUPABASE_URL = "https://wtcpuvbckrjepshfpotm.supabase.co";
-const SUPABASE_KEY = "sb_publishable_nPDe04fRPaYAXilaf9rmeg_d3cm_IKp";
+const SUPABASE_KEY = "sb_publishable_nPDe04fRPaYAXilaf9fmeg_d3cm_IKp";
 const ADMIN_EMAIL = "solomonemmanuel.careercoach@gmail.com";
 
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -305,6 +315,7 @@ document.getElementById("roleForm").addEventListener("submit",async event=>{
   location:f.get("location"),
   employment_type:f.get("employment_type"),
   salary_range:f.get("salary_range"),
+  application_deadline:f.get("application_deadline")||null,
   description:f.get("description"),
   responsibilities:f.get("responsibilities"),
   qualifications:f.get("qualifications"),
@@ -387,37 +398,74 @@ async function loadRoles(){
   return;
  }
 
- target.innerHTML=data.map(role=>`
-  <div class="item">
-   <h3>${escapeHTML(role.title)}</h3>
-   <p>${escapeHTML(role.department)} · ${escapeHTML(role.location)}</p>
-   <p>Employment: ${escapeHTML(role.employment_type)} · Salary: ${escapeHTML(role.salary_range)}</p>
-   <p>Status: <strong>${escapeHTML(role.status)}</strong></p>
-   <button class="secondary" onclick="editRole('${role.id}')">Edit</button>
-   <button class="danger" onclick="deleteRole('${role.id}')">Delete</button>
-  </div>
- `).join("");
+ target.innerHTML=data.map(role=>{
+  const deadline=role.application_deadline
+   ?new Date(role.application_deadline+"T00:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})
+   :"Open until filled";
+  const publicJobUrl=new URL("index.html#opportunities",window.location.href).href;
+  return `
+   <div class="role-card">
+    <h3>${escapeHTML(role.title)}</h3>
+    <p>${escapeHTML(role.department||"Executive Search")} · ${escapeHTML(role.location||"Location not specified")}</p>
+    <p>Employment: ${escapeHTML(role.employment_type||"Not specified")} · Salary: ${escapeHTML(role.salary_range||"Not disclosed")}</p>
+    <p class="deadline">Deadline: ${escapeHTML(deadline)}</p>
+    <p>Status: <strong>${escapeHTML(role.status)}</strong></p>
+    <div class="role-actions">
+     <button class="secondary" onclick="editRole('${role.id}')">Edit</button>
+     <button class="danger" onclick="deleteRole('${role.id}')">Delete</button>
+     <button class="extend-deadline" onclick="extendRoleDeadline('${role.id}')">Extend Deadline</button>
+     <a class="role-link" href="${publicJobUrl}" target="_blank" rel="noopener">↗ Job Link</a>
+     <button class="copy-link" onclick="copyRoleLink('${role.id}')">Copy Link</button>
+    </div>
+   </div>
+  `;
+ }).join("");
 }
 
 async function editRole(id){
  const {data:role,error}=await db.from("job_opportunities").select("*").eq("id",id).single();
  if(error)return showMessage(error.message,true);
-
  const title=prompt("Job title:",role.title);
  if(title===null)return;
  const status=prompt("Status: draft, published or closed",role.status);
  if(status===null)return;
-
  if(!["draft","published","closed"].includes(status.toLowerCase()))
   return showMessage("Use draft, published or closed.",true);
-
+ const deadline=prompt("Application deadline (YYYY-MM-DD). Leave blank for Open until filled:",role.application_deadline||"");
+ if(deadline===null)return;
+ if(deadline.trim() && !/^\d{4}-\d{2}-\d{2}$/.test(deadline.trim()))
+  return showMessage("Enter the deadline in YYYY-MM-DD format.",true);
  const {error:updateError}=await db.from("job_opportunities")
-  .update({title:title.trim(),status:status.toLowerCase()}).eq("id",id);
-
+  .update({title:title.trim(),status:status.toLowerCase(),application_deadline:deadline.trim()||null}).eq("id",id);
  if(updateError)return showMessage(updateError.message,true);
  showMessage("Job role updated.");
  loadRoles();
  refreshCounts();
+}
+
+async function extendRoleDeadline(id){
+ const {data:role,error}=await db.from("job_opportunities")
+  .select("title,application_deadline").eq("id",id).single();
+ if(error)return showMessage(error.message,true);
+ const deadline=prompt("Enter the new application deadline (YYYY-MM-DD):",role.application_deadline||"");
+ if(deadline===null)return;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(deadline.trim()))
+  return showMessage("Enter the deadline in YYYY-MM-DD format.",true);
+ const {error:updateError}=await db.from("job_opportunities")
+  .update({application_deadline:deadline.trim()}).eq("id",id);
+ if(updateError)return showMessage("Could not extend deadline: "+updateError.message,true);
+ showMessage("Application deadline updated for "+role.title+".");
+ loadRoles();
+}
+
+async function copyRoleLink(id){
+ const url=new URL("index.html#opportunities",window.location.href).href;
+ try{
+  await navigator.clipboard.writeText(url);
+  showMessage("Public job opportunities link copied.");
+ }catch(error){
+  prompt("Copy the public job opportunities link:",url);
+ }
 }
 
 async function deleteRole(id){
