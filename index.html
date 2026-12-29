@@ -373,6 +373,7 @@ footer p{font-size:13px}
 
     <form id="applicationForm" enctype="multipart/form-data">
       <input type="hidden" id="selectedJobTitle" name="job_title" value="">
+      <input type="hidden" id="selectedJobId" name="job_id" value="">
 
       <input type="text" name="full_name" placeholder="Full Name" required>
       <input type="email" name="email" placeholder="Email Address" required>
@@ -566,13 +567,58 @@ footer p{font-size:13px}
 
       if (error) throw error;
 
-      publishedJobs = data || [];
+      const allPublishedJobs = data || [];
 
-      if (publishedJobs.length === 0) {
+      if (allPublishedJobs.length === 0) {
+        publishedJobs = [];
         jobsMessage.textContent =
           "There are currently no published opportunities. Please check back soon.";
         return;
       }
+
+      // Read the requested job title from the URL
+      const params = new URLSearchParams(window.location.search);
+      const requestedTitle = params.get("title");
+
+      if (requestedTitle) {
+        const requestedJob = allPublishedJobs.find(job =>
+          (job.title || "").trim().toLowerCase() ===
+          requestedTitle.trim().toLowerCase()
+        );
+
+        if (!requestedJob) {
+          publishedJobs = [];
+          jobsMessage.textContent =
+            "This opportunity is unavailable or is no longer published.";
+          return;
+        }
+
+        // Display only the requested role
+        publishedJobs = [requestedJob];
+
+        // Automatically select this role for applications
+        document.getElementById("selectedJobId").value =
+          requestedJob.id || "";
+
+        document.getElementById("selectedJobTitle").value =
+          requestedJob.title || "";
+
+        document.getElementById("selectedJobNotice").textContent =
+          "Selected opportunity: " + requestedJob.title;
+
+        displayJobs(publishedJobs);
+
+        // Scroll to the requested role
+        document.getElementById("opportunities").scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+
+        return;
+      }
+
+      // Normal homepage: show all published jobs
+      publishedJobs = allPublishedJobs;
 
       jobsMessage.textContent =
         `${publishedJobs.length} published opportunity${publishedJobs.length === 1 ? "" : "ies"} available.`;
@@ -649,7 +695,10 @@ footer p{font-size:13px}
 
     jobsContainer.querySelectorAll(".job-apply").forEach(button => {
       button.addEventListener("click", () => {
-        selectJob(button.dataset.jobTitle || "Opportunity");
+        selectJob(
+          button.dataset.jobId || "",
+          button.dataset.jobTitle || "Opportunity"
+        );
       });
     });
   }
@@ -709,8 +758,10 @@ footer p{font-size:13px}
   });
 
   /* SELECT A JOB BEFORE APPLYING */
-  function selectJob(jobTitle) {
+  function selectJob(jobId, jobTitle) {
+    document.getElementById("selectedJobId").value = jobId;
     document.getElementById("selectedJobTitle").value = jobTitle;
+
     document.getElementById("selectedJobNotice").textContent =
       "Selected opportunity: " + jobTitle;
 
