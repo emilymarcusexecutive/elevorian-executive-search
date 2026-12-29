@@ -392,9 +392,17 @@ loadRoles();
 }
 
 async function copyRoleLink(id){
-const url=new URL("index.html#opportunities",window.location.href).href;
-try{await navigator.clipboard.writeText(url);showMessage("Public job opportunities link copied.");}
-catch(error){prompt("Copy the public job opportunities link:",url);}
+const url = new URL("./", window.location.href);
+url.searchParams.set("job", id);
+url.hash = "opportunities";
+
+try {
+  await navigator.clipboard.writeText(url.href);
+  showMessage("Unique job application link copied successfully.");
+} catch(error) {
+  prompt("Copy this job's unique application link:", url.href);
+}
+}
 }
 
 async function deleteRole(id){
